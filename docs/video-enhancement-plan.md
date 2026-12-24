@@ -1,4 +1,4 @@
-# AI-Video-Analyzer 二开计划
+# AI-Video-Analyzer 多源检索与跨视频分析实施计划
 
 > 以下保留旧版设计、图示或实验记录。当前执行路径、状态契约和升级步骤见[2026-12-19 重构报告](refactor-report-2026-12-19.md)。
 

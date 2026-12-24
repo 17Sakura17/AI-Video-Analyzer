@@ -1,6 +1,6 @@
 # AI-Video-Analyzer 第三阶段学习版
 
-2026 年 12 月 20 日 · 基于 `a1bb9f0` 源码包继续修改 · 保留七个模块和 Stuff、PEC、Map-Reduce 三种策略
+2026 年 12 月 20 日 · 对照基线 `a1bb9f0` · 七个模块和 Stuff、PEC、Map-Reduce 三种策略
 
 ## 面试主线
 

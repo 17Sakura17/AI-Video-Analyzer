@@ -1,6 +1,6 @@
 # AI-Video-Analyzer 第三阶段源码包阅读与复测指南
 
-本包基于 `a1bb9f0` 的脱敏源码包继续修改。先读[第三阶段说明](docs/AI-Video-Analyzer-Phase3-说明.md)，再沿下表查找七个模块。[上轮报告](docs/refactor-report-2026-12-19.md)记录原版本的结构和复测方法，版本、数据库变更和本轮实测结果请以第三阶段说明为准。
+先读[第三阶段说明](docs/AI-Video-Analyzer-Phase3-说明.md)，了解数据库变更和本轮实测结果，再沿下表查找七个模块。需要对照基线版本 `a1bb9f0` 时，可查阅[架构与复测报告](docs/refactor-report-2026-12-19.md)。
 
 ## 七个模块
 

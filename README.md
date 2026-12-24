@@ -5,7 +5,7 @@
   <p>对照原话、画面与评论，沿着时间戳核对结论。把同一个问题交给多段视频，逐项比较它们的依据。</p>
   <p>
     <a href="#快速体验">快速体验</a> ·
-    <a href="#二次开发重点">二次开发重点</a> ·
+    <a href="#核心设计">核心设计</a> ·
     <a href="#分析流程">分析流程</a> ·
     <a href="#验证记录">验证记录</a> ·
     <a href="docs/local-setup.md">完整部署</a>
@@ -47,17 +47,19 @@ npm run dev
 
 </details>
 
-## 二次开发重点
+## 核心设计
 
-原有长视频解析能力提供了语音和画面两类线索。本项目在此基础上扩展了**哪些证据可以参与回答、何时需要逐片分析、局部失败后从哪里继续**这三个环节。
+问“讲者承诺能拿到 15 万元吗？”，要回到原话和画面，核对这个数字的前提。问“观众怎样理解这 15 万元？”，就要查看获准使用的评论。**同一个数字，问题不同，所需的证据也不同。**
 
-| 问题 | 本项目的处理 | 实现入口 |
+比较两部视频时，系统先确定共同的比较维度，再逐片提取证据、保存结果。这样既能沿着引用回看原片，也能在某一片分析失败后复用其他片的有效结果。
+
+| 设计要点 | 处理方式 | 实现入口 |
 | --- | --- | --- |
-| 在线资料和本地原片有什么区别？ | 本地文件支持分片续传。YouTube 导入单独排队，区分原片与平台资料。缺失的简介或评论不能用文件名、转写来代替。 | [分片上传](server/src/main/java/com/example/server/service/ChunkUploadService.java) · [在线导入](server/src/main/java/com/example/server/service/VideoImportDispatchService.java) |
-| 谁说了这句话？ | 区分视频语音、画面文字、作者标题、简介和观众评论。逐片核对可用来源与授权，片外资料保留自身出处。 | [来源选择](server/src/main/java/com/example/server/service/SourcePlan.java) · [证据检索](server/src/main/java/com/example/server/service/VideoEvidenceRetrievalService.java) |
-| 每个问题都需要多轮推理吗？ | 根据目标和视频范围选择直接问答、单片深度分析或跨片归纳。程序检查模型路由结果，失败时使用规则回退。 | [策略路由](server/src/main/java/com/example/server/service/StrategyRouter.java) |
-| 不同视频如何公平对照？ | 先确定共同维度，再逐片提取观点。汇总时保留视频编号、原文和引用，对没有依据的结论给出缺口说明。 | [知识库任务](server/src/main/java/com/example/server/service/LibraryAnalysisService.java) · [观点提取与复核](server/src/main/java/com/example/server/service/LibraryReasoning.java) |
-| 第三个视频失败，前两个要重算吗？ | 保存各片已完成的阶段结果。重投时核对输入并复用有效结果，补做失败部分。 | [阶段记录](server/src/main/java/com/example/server/task/TaskStages.java) · [恢复测试](server/src/test/java/com/example/server/service/LibraryRepairTest.java) |
+| **多源证据与权限** | 逐片检查语音、画面文字、标题、简介和评论的可用性与授权。保留来源，区分讲者陈述、作者说明与观众观点。 | [来源选择](server/src/main/java/com/example/server/service/SourcePlan.java) · [证据检索](server/src/main/java/com/example/server/service/VideoEvidenceRetrievalService.java) |
+| **分析策略路由** | 根据问题和所选视频范围，选择直接问答、单片深度分析或跨片归纳。模型返回的策略未通过校验时，按规则选择执行路径。 | [策略路由](server/src/main/java/com/example/server/service/StrategyRouter.java) |
+| **跨视频检索与对比** | 沿共同维度逐片检索、提取观点。汇总时保留视频编号、原文和引用，并说明哪些结论还缺少证据。 | [知识库任务](server/src/main/java/com/example/server/service/LibraryAnalysisService.java) · [观点提取与复核](server/src/main/java/com/example/server/service/LibraryReasoning.java) |
+| **任务恢复** | 消息重投时核对各阶段的输入。若第三部视频分析失败，前两部的输入未变且结果有效，就只重试第三部，再统一汇总。 | [阶段记录](server/src/main/java/com/example/server/task/TaskStages.java) · [恢复测试](server/src/test/java/com/example/server/service/LibraryRepairTest.java) |
+| **视频接入** | 本地文件支持分片续传。YouTube 导入单独排队，分别处理原片和平台资料。缺少简介或评论时明确说明，避免用文件名或转写代替。 | [分片上传](server/src/main/java/com/example/server/service/ChunkUploadService.java) · [在线导入](server/src/main/java/com/example/server/service/VideoImportDispatchService.java) |
 
 ## 分析流程
 
@@ -110,6 +112,7 @@ flowchart TD
 
 [环境配置与升级](docs/local-setup.md) · [Windows 启动说明](docs/windows-local.md) · [配置模板](.env.example)
 
-## 来源与许可
+## 许可与致谢
 
-本项目基于 [Xiaoc7r/DOVideo-AI](https://github.com/Xiaoc7r/DOVideo-AI) 二次开发，保留原作者 Majst 的版权声明及 [MIT 许可](LICENSE)。短片由本项目编写脚本并绘制，中文旁白使用 [MeloTTS](https://github.com/myshell-ai/MeloTTS) 在本地合成。
+- 开源代码致谢 [Xiaoc7r/DOVideo-AI](https://github.com/Xiaoc7r/DOVideo-AI) · Copyright (c) 2026 Majst · [MIT 许可](LICENSE)
+- 两部教学短片的脚本和图表由本项目制作，中文旁白使用 [MeloTTS](https://github.com/myshell-ai/MeloTTS) 在本地合成。
