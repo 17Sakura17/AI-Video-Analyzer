@@ -1,0 +1,6 @@
+31a78fbf319dfb3554adc20321fa8c9b8f4ef6370a1c50fee89e16ada079b94f  server/src/main/java/com/example/server/service/VideoEvidenceRetrievalService.java
+ec5561cfdf9a79effee70a678996ec561e72735d474b6c5a505bacdc8f0b4c25  server/src/main/java/com/example/server/service/SourcePlan.java
+d2248331d17960243facb742ee3628d0a655853976c30361983bfde7f6e54a4d  server/src/main/java/com/example/server/service/VideoChunkingService.java
+a503904cc703b5a080afdb49ee43de2013dc079f7327d0f1f56b3b112e8c4380  server/src/main/java/com/example/server/service/SemanticChunkPlanner.java
+c9fba1a7111b0ff04be6310ab21d9751b1d7f9b924593d23b439cae476b8fbaf  server/src/main/java/com/example/server/service/LibraryBudget.java
+c085449e50d52beb753922f2d3db319799afd8cb5c1719eca668b94508dd1fb9  server/src/test/java/com/example/server/service/PhaseSixTest.java
