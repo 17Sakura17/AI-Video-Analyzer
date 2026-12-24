@@ -1,10 +1,11 @@
 // Uses only the generated fixture. Each run creates a new local test account.
+import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { randomBytes, createHash } from 'node:crypto'
 
 const base = process.argv.includes('--fixture') ? 'http://127.0.0.1:19090' : 'http://127.0.0.1:5173'
-const tools = process.env.AI_VIDEO_ANALYZER_TOOLS || 'E:/aivideo/AI-Video-Analyzer-tools'
+const tools = process.env.AI_VIDEO_ANALYZER_TOOLS || fileURLToPath(new URL('../../AI-Video-Analyzer-tools', import.meta.url))
 const sample = tools + '/media-check/solar.mp4'
 const withModels = process.argv.includes('--models')
 const live = withModels && !process.argv.includes('--fixture')

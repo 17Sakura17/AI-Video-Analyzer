@@ -1,5 +1,6 @@
 // Integration test for the local pipeline. All three model APIs use fixed
 // responses, never the real key. The normal API on 9090 is left untouched.
+import { fileURLToPath } from 'node:url'
 import {createServer} from 'node:http'
 import {spawn} from 'node:child_process'
 import {once} from 'node:events'
@@ -8,7 +9,7 @@ import {parseEnv} from 'node:util'
 import {setTimeout as sleep} from 'node:timers/promises'
 import assert from 'node:assert/strict'
 const cfg = parseEnv(await readFile('.env','utf8'))
-const tools = process.env.AI_VIDEO_ANALYZER_TOOLS || 'E:/aivideo/AI-Video-Analyzer-tools'
+const tools = process.env.AI_VIDEO_ANALYZER_TOOLS || fileURLToPath(new URL('../../AI-Video-Analyzer-tools', import.meta.url))
 const claim = '太阳能电池板可以将阳光转化为电能。'
 const calls = new Set()
 function reply(endpoint,bytes) {

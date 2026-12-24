@@ -140,7 +140,4 @@ for(const kind of ['chat','embedding']){
  const p=x=>times[Math.ceil(times.length*x)-1]
  add(kind+' 供应商请求 n='+times.length+'，P50 '+p(.5)+' ms，P95 '+p(.95)+' ms。混合任务的描述统计，不能当作业务 SLA。')
 }
-add('## 简历表述',
-'搭建 40 题多源视频检索离线评测，按视频隔离 20 题测试集。在自制中文样本、同一 BGE-M3 和相同召回上限下，优化知识库查询分词，语义组 Recall@3 从 '+pct(test.C.avg[0])+' 提升至 '+pct(test.C2.avg[0])+'，MRR@3 从 '+num(test.C.avg[1])+' 提升至 '+num(test.C2.avg[1])+'，无额外模型调用。依据为上文 C 与 C2 配对结果和逐题 CSV。',
-'在三道同源三视频实测中，三线程并行提取将 Map 阶段平均耗时从 '+num(mean(serial)/1000)+' 秒降至 '+num(mean(parallel)/1000)+' 秒，每题保持三次提取调用。仅指 Map 阶段，不代表整条链路或回答质量提升。')
 writeFileSync('report.md',lines.join('\n'))

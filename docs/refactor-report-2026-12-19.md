@@ -1,15 +1,14 @@
 # AI-Video-Analyzer 架构重构与验证报告
 
-> 文中项目名、文件路径、镜像和测试资源名已按 AI-Video-Analyzer 统一更新。历史验证数据沿用原记录。复用旧环境时，请先核对本机实际名称和备份，尤其是隔离测试库的地址。
+2026-12-19 · Windows 隔离环境 · 数据库 V7–V8
 
-2026-12-19 · Windows 本地开发与隔离测试 · 对照任务书第 0.3、11 节
+> 本文记录当时的实验、接口与迁移边界。后续变更见 [V9 上传回执](archive/upload-receipts-v9.md) 和 [V10 下载治理](download-governance.md)。首次部署请使用[当前指南](local-setup.md)。早期提交号仅用于标记版本，当前 Git 历史可能不含对应对象。
 
 ## 版本和保护范围
 
-- 开始时位于 `feature/video-enhancement`，HEAD 为 `d56872a0b58ee7d633037f271e3db895f77e9846`。已用 `git status --short --branch`、`git rev-parse`、`git diff d56872a` 核对，基线与起点相同，工作区无待保留的未提交改动。
-- 从该提交创建 `codex/unified-video-architecture`。保留原分支。所有操作在本机完成，未推送或发布。只编辑配置示例和应用默认值，未改用户的 `.env`、API Key、下载许可、跨视频授权或现有数据。V1～V6 保持原样。
+- 对照版本 `d56872a`。本轮保留 V1–V6 迁移与原有数据授权。
 - 测试采用独立 Compose 项目 `ai-video-analyzer-refactor-it-8670`、回环端口、临时账号和合成视频。应用以白名单环境变量启动，模型请求发往本机测试服务，YouTube Key 为空，下载许可关。业务库、对象存储、业务向量集合、缓存及其消息队列均未用于联调。
-- 本次完成源码、构建、隔离库迁移、接口联调和故障注入。尚未将新版部署到用户的日常环境。
+- 本次完成源码、构建、隔离库迁移、接口联调和故障注入。
 
 ## 模块验收
 
@@ -104,7 +103,7 @@ Vue 入口为 `client/src/App.vue`、`VideoLibrary.vue`、`useAnalysisWorkspace.
 ```powershell
 git status --short --branch
 git rev-parse --short HEAD
-git diff --check d56872a
+git diff --check
 docker compose --env-file .env.example config --quiet
 docker compose --env-file .env.example -f scripts/compose.integration.yml config --quiet
 Push-Location server
@@ -124,6 +123,8 @@ Pop-Location
 
 隔离联调请在独立的临时 PowerShell 会话中执行，避免让测试环境变量进入日常启动进程。Compose 只将服务绑定到回环端口。确认 23306、26379、26333、29000、29876、20909、20911、29090 和 29091 未被其他应用占用。本机已有同版本的 MinIO 镜像，实际通过 `IT_MINIO_IMAGE` 指向本地标签 `ai-video-analyzer-local/minio:RELEASE.2025-09-07T16-13-09Z`。其他主机可使用文件内默认镜像。
 
+使用[本地构建的 MinIO 镜像](local-setup.md#3-准备-minio-镜像)时，在隔离会话中先设置 `$env:IT_MINIO_IMAGE = 'ai-video-analyzer-local/minio:RELEASE.2025-09-07T16-13-09Z'`，或指定本机已有的兼容标签。
+
 ```powershell
 $compose = @('compose','--env-file','.env.example','-p','ai-video-analyzer-refactor-it-8670','-f','scripts/compose.integration.yml')
 docker @compose up -d
@@ -140,7 +141,7 @@ $agent = (Get-ChildItem "$HOME/.m2/repository/net/bytebuddy/byte-buddy-agent/*/b
     Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
 # 首次运行由 TaskInfrastructureIT 先建测试表，之后可合并为一次运行
 .\mvnw.cmd -o "-DargLine=-javaagent:$agent" "-Dtest=TaskInfrastructureIT" test
-.\mvnw.cmd -o "-DargLine=-javaagent:$agent" "-Dtest=TaskInfrastructureIT,OnlineSourceStoreTest,SourceIndexTest,BilibiliPersistenceTest" test
+.\mvnw.cmd -o "-DargLine=-javaagent:$agent" "-Dtest=TaskInfrastructureIT,MediaServiceTest,OnlineSourceStoreTest,SourceIndexTest,BilibiliPersistenceTest" test
 Pop-Location
 node scripts/integration.mjs --chunks
 node scripts/integration.mjs

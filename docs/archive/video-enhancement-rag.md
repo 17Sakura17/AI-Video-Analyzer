@@ -1,5 +1,7 @@
 # 第二阶段 · 单视频多源证据与来源感知 RAG
 
+> 历史记录。文中的接口、配置、提交号和测试环境对应当时版本。现行说明见[系统架构](../architecture.md)和[本地部署](../local-setup.md)。
+
 第五阶段已更新[视频块的切分和索引版本](video-semantic-chunks.md)。下文的五分钟块及无版本点描述历史基线。新建视频索引默认使用自适应切分，视频查询增加版本过滤，来源授权、在线点及混合评分不变。
 
 第二阶段从 feature/video-enhancement 的 1b81b15 开始，沿用 V4 表。本文涵盖 c5160d4 的自动索引、dea5bf1 的来源级降级及后续原片接入修复。实测结果见 [修改记录](video-enhancement-changelog.md)。

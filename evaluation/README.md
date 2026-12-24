@@ -1,16 +1,25 @@
-# 离线评测与复现指南
+# 视频分析评测
+
+| 实验 | 评测范围 | 入口 |
+| --- | --- | --- |
+| 100 道检索题 | 20 份合成视频文本，六组检索对照，按题计算 Recall@5 与 MRR@5 | [指标、限制与复现](rag100/README.md) |
+| 40 道历史检索题 | 20 道开发题、20 道独立测试题，另含问答、跨视频和工程实验 | [实验报告](report.md) |
+
+两批材料、题目和对照条件不同，分别统计。下文仅适用于 2026-12-15 的 40 题实验。
 
 [量化报告](report.md) · [抽查数据集](dataset.json) · [逐题 CSV](retrieval.csv) · [请求账本](results/calls.jsonl) · [冻结配置](freeze.json)
 
-## 从项目根目录运行
+## 从封存记录重新生成报告
 
-```powershell
-node evaluation/report.mjs
-node evaluation/run.mjs replay
+在仓库根目录用 Node.js 22.24 运行。脚本读取离线结果和调用账本，重写 `report.md`、`retrieval.csv` 与 `dataset.json`，无需模型密钥。
+
+```bash
 node evaluation/report.mjs
 ```
 
-第一条只需 Node 22.24，重算分数并生成 Markdown、CSV、含证据的 JSON。第二条需要 Java 21、已有 Maven Wrapper 和离线依赖缓存，调用测试目录的 PhaseSixTest、EvalAnswers 和 EvalChecks。没有 Spring 容器，不连业务数据库、Redis、Qdrant、搜索或远程模型。回环 HTTP 只回放匹配请求的 gzip 响应。最后一条重新出报告。全量复跑实际命中 206 次本地缓存，含跨实验重复输入。首轮耗时只保存在首轮记录中。单独复跑可把 replay 换成以下阶段名。
+## 按阶段回放
+
+在独立副本中，使用 JDK 21 和已缓存依赖的 Maven Wrapper 运行 `node evaluation/run.mjs baseline`。其他阶段见下表。回放会核对请求和缓存。`replay` 全量回放的 206 次命中来自历史版本。跨视频提示词更新后，旧版 `M1-map` 请求可能无法匹配，见[兼容性记录](../docs/refactor-report-2026-12-19.md#分块和历史实验)。无需用付费请求填补历史缓存。
 
 |阶段|输入与输出|
 |---|---|
@@ -40,6 +49,6 @@ run.mjs 默认缺响应立即报错。首次实验按表顺序，除 tune 外使
 ## 后端回归与历史依据
 
 - 本次 mvnw.cmd -o package 共 99 项，93 通过，跳过两项显式实验和四项需独立 MySQL/Qdrant 的集成测试。PhaseSixTest 单独离线复跑通过。客户端 npm.cmd test 29 项通过。SourceAwareAgentTest 验证来源不足时跳过、保留说明与已核验部分。FactCheckerTest 覆盖 HTTP 失败、截止时间、伪引用、缓存和无密钥。SemanticChunkPlannerTest 覆盖复用、超时和切分回退。
-- [第三阶段实测](../docs/video-library-results.md)中 45、46、48 号同问，48 号无声空白，保留另外两部的回答并提示缺失。规则问题恢复复用 Planner 和三个 Map，仅新增四次融合与校验，最终未通过。历史记录无实际 Token 的不补估算，不纳入本轮计费。
-- [第五阶段实测](../docs/video-semantic-chunks.md)的 780 秒样片固定和语义均三块，切分 68 与 1109 ms，窗口缓存复用 75 ms、零新增请求。和本轮脚本的时长探测、内容及缓存条件不同，不混合统计。[本机离线验证](../docs/windows-local.md)曾复现 COMPLETED_REUSED。新增队列幂等试验只覆盖待处理状态，锁和存储均为模拟。未压测真实模型。
-- 已部署隔离预览，普通配置默认关闭 LIBRARY_QUERY_BIGRAMS。预览脚本在未指定时启用，设为 false 重启可退回。保持原切分默认值，未重建索引，没有改变自动路由、数据权限或前端。历史答案仍可能复用，体验新排序请使用新问题。
+- [第三阶段实测](../docs/archive/video-library-results.md)中 45、46、48 号同问，48 号无声空白，保留另外两部的回答并提示缺失。规则问题恢复复用 Planner 和三个 Map，仅新增四次融合与校验，最终未通过。历史记录无实际 Token 的不补估算，不纳入本轮计费。
+- [第五阶段实测](../docs/archive/video-semantic-chunks.md)的 780 秒样片固定和语义均三块，切分 68 与 1109 ms，窗口缓存复用 75 ms、零新增请求。和本轮脚本的时长探测、内容及缓存条件不同，不混合统计。[本机离线验证](../docs/archive/windows-validation.md)曾复现 COMPLETED_REUSED。新增队列幂等试验只覆盖待处理状态，锁和存储均为模拟。未压测真实模型。
+- 历史实验中的普通配置关闭了 `LIBRARY_QUERY_BIGRAMS`，当前模板默认开启。

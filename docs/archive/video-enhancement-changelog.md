@@ -1,8 +1,6 @@
-# 2026-12-14 第一阶段修改记录
+# 在线资料与跨视频分析联调记录 · 2026-12-14 至 15
 
-> 文中项目名、文件路径、镜像和测试资源名已按 AI-Video-Analyzer 统一更新。历史验证数据沿用原记录。复用旧环境时，请先核对本机实际名称和备份，尤其是隔离测试库的地址。
-
-本目录原先没有 .git，无法比较上游或断言已有本地修改的作者。Codex 附带 Git 2.56.0.windows.4，无需安装。未配置全局身份，提交使用本地占位身份。源码修改前核对 .recovery/pre-youtube-20261214/manifest.csv 所列 183 个文件，均与快照匹配。完善 .gitignore 后创建 main 基线 438c8e8，共 184 个文件。此前没有业务代码改动。后续仅在 feature/video-enhancement 上工作，未连接远程仓库。环境为 Windows、JDK 21.0.13、Maven 3.9.12、Node 22.24.0。
+> 历史记录。文中的接口、配置、提交号和测试环境对应当时版本。现行说明见[系统架构](../architecture.md)和[本地部署](../local-setup.md)。
 
 ## 变更清单
 
@@ -14,19 +12,13 @@
 |配置和数据库|server/src/main/resources/db/migration/V4__online_video_sources.sql|.env.example、server/src/main/resources/application.properties|
 |客户端|client/src/OnlineSource.vue|client/src/App.vue、extension/sidepanel.js、extension/tests/sidepanel.test.js|
 |后端测试|server/src/test/java/com/example/server/source 下的 YouTubeClientTest.java、OnlineSourceServiceTest.java、OnlineSourceStoreTest.java|无|
-|文档|docs/video-enhancement-plan.md、docs/video-enhancement-architecture.md、docs/video-enhancement-changelog.md|无|
-
-## 备份和回退
-
-- 在任何 V4 迁移前，使用 mysqldump 单独导出 media_db，文件为 backups/media_db-pre-v4-20261214-120048.sql，192467 字节。检查建表语句、导出完成标志及 SHA-256，未进行整库恢复演练。
-- SHA-256 为 7F9AB7A96A4C4D59661ADFADC5D5F4E6EA3BD5B334CDCA59DB0096FBA600F7AB。该文件含私有数据，禁止提交或分享。测试后复核原库仍为 V3，media_files 10 行，users 8 行。新库 ai_video_analyzer_v4_test_1214 为 V4。测试保留了测试库、测试对象、缓存和 Qdrant 测试集合，未删除原有数据或卷。
-- 当前原库未迁移。如需回到基线，先保存工作区改动，切换 main 并重新构建后端、前端及扩展。不能直接复用 target 中的 V4 JAR。对已迁移的库应先新做备份，在隔离环境评估旧代码与 REFERENCE 行、Flyway 版本的兼容性。优先让兼容 V4 的版本停止新导入、保留清理作业。若需回到 V3，将备份恢复到另一个空库，核对并迁移备份之后的新增业务数据，再切换连接。不要将转储直接导回现库，不删除卷。
+|文档|docs/archive/video-enhancement-plan.md、docs/archive/video-enhancement-architecture.md、docs/archive/video-enhancement-changelog.md|无|
 
 ## 实际验证
 
 - server 下通过本机缓存的 Maven 执行离线 package。第一次全量测试因编译期间修改源码、复用旧类出现 1 项错误，已检查字节码。最终使用明确的 sourcePlatform 字段，重新编译后 43 项通过，0 失败，0 跳过。包含 7 项 YouTube 客户端和链接测试、5 项服务与导入测试及 1 项事务回滚的 MySQL 测试。未配置 SOURCE_TEST_DB_URL 时最后一项默认跳过。复测需单独提供匹配 jdbc:mysql://localhost:3307/ai_video_analyzer_v4_test_数字?参数 的 V4 测试库、DB_USERNAME 与 DB_PASSWORD。
 - 客户端在 client 下运行 npm.cmd test，25 项通过，npm.cmd run build 成功。根目录 node --test extension/tests/*.test.js，54 项通过。未进行真实浏览器交互验收。
-- 本机临时驱动 .recovery/phase-check.mjs 复用 scripts/windows-offline-check.mjs、scripts/windows-smoke.mjs 和已有 solar.mp4 测试视频，显式替换数据库连接、Redis 库和 Qdrant 集合，清空 YouTube 密钥。最终 JAR 在 19090 验证登记、列表、NO_KEY、越权 403、未登录 401、分页参数 400、播放与分析拦截 400、未配置刷新 503。原脚本默认读取 .env 的数据库，不能直接用它假定测试库隔离。
+- 隔离脚本复用 scripts/windows-offline-check.mjs、scripts/windows-smoke.mjs 和已有 solar.mp4 测试视频，显式替换数据库连接、Redis 库和 Qdrant 集合，清空 YouTube 密钥。最终 JAR 在 19090 验证登记、列表、NO_KEY、越权 403、未登录 401、分页参数 400、播放与分析拦截 400、未配置刷新 503。原脚本默认读取 .env 的数据库，不能直接用它假定测试库隔离。
 - 普通上传、三分片进度查询、重复合并回执、播放逐字节比对、转写、RocketMQ、SSE、FFmpeg、OCR、Agent 与 Qdrant 检索通过。最终收到 CRITIC_PASSED 和 COMPLETED，返回 1 条 0 ms 的 ASR+OCR 命中，测试集合 1 个点。ASR、Embedding、LLM 使用固定 HTTP 响应，仅验证流程。没有关闭 Critic 或调整其预算与超时。
 - YouTube 使用回环 HTTP 模拟服务测试，覆盖分页令牌、去重、上限、评论关闭、配额、异常响应与无密钥。真实 YouTube、真实模型质量和获批下载未验证。仅实现第一阶段。
 
@@ -69,7 +61,7 @@
 
 ## 2026-12-14 第二阶段 · 纳米技术视频四源验收与来源级降级
 
-- 根据已有的 `.recovery/nanotech-final-*`、`.recovery/soft-degrade-*` 本机记录，纳米技术视频（mediaId 44）的两次分析均召回并引用 ASR、OCR、作者简介及观众评论。前一次经过两轮 Critic，后一次一轮通过并输出“数据来源说明”。两次结构检查和 Critic 均通过，时间覆盖率、证据支持率和结论证据支持率均为 1。指标只反映这两个样本的引用校验，OCR 仍有噪声。
+- 根据两次隔离验证记录，纳米技术视频（mediaId 44）的两次分析均召回并引用 ASR、OCR、作者简介及观众评论。前一次经过两轮 Critic，后一次一轮通过并输出“数据来源说明”。两次结构检查和 Critic 均通过，时间覆盖率、证据支持率和结论证据支持率均为 1。指标只反映这两个样本的引用校验，OCR 仍有噪声。
 - 该视频此前使用单独取得的原片和关联流程。上述结果验证了四源分析，不能用作单链接自动下载验收。
 - dea5bf1 增加 SourceResolution 和 SourceSupport，按请求来源的授权、正文及可用文本决定实际来源。Planner 不为不可用来源安排任务，Executor 保留来源归属，Critic 不强制覆盖每种来源。重试耗尽可带警告发布有证据支持的部分结论，无有效证据则停止。降级结果按授权版本控制复用。详见 [Agent 与生命周期](video-enhancement-rag.md#agent-与生命周期)。
 
@@ -117,7 +109,7 @@
 
 - 单视频和知识库通过原 SSE 完成事件及已有结果触发独立核查，已完成的回答可直接追加核查。追问按需附加尾注。前端默认关闭，明确的核查意图可触发。保留原 Agent、Stuff、Map-Reduce、模型和评分逻辑。
 - 最新默认值为核心事实 1 条、每条 1 组关键词、Search 最多 1 次、Top-5、Fetch 最多 1 次。未取得证据直接说明。控制台和配置模板均不含真实搜索 Key。
-- 迁移前保存隔离库备份 `backups/v5-pre-checks.sql`，SHA-256 为 `1CAD79BD892CE9205F37E54139DC1325E5EBD598359D645661B1E952386D7C17`。只在 `ai_video_analyzer_v4_test_1214` 应用 V6。保留原业务库、已有媒体和向量。恢复容器后部署新 JAR，前端 5175 返回 HTTP 200，后端 19095 及代理健康检查均为 UP。
+- 迁移前已备份隔离库。只在 `ai_video_analyzer_v4_test_1214` 应用 V6。保留原业务库、已有媒体和向量。恢复容器后部署新 JAR，前端 5175 返回 HTTP 200，后端 19095 及代理健康检查均为 UP。
 - 前一轮 27 项既有后端定向测试通过。调整预算后只运行 FactCheckerTest 的 7 项测试，使用本地 HTTP 模拟 Search/Fetch，模拟 LLM 和 Redis 操作，覆盖额外事实与关键词截断、五条候选中优选权威结果、按需抓取、空结果不重试、伪造引用、缓存、并发上限、429、超时和预算降级。前端前一轮 13 项通过，续开发定向验证 3 项，含新增的已完成回答追加与替换旧尾注。Maven 打包和 Vite 生产构建通过。
 - 本机缺 Key 验证复用了第三阶段真实单视频、Stuff 和 Map-Reduce 结果，三类原回答均保持一致，尾注可重读。新预算部署后再次核对单视频无 Key 降级和旧知识库任务可读性。尚未连接真实 DeepSeek Search/Fetch，也未实际验证 Flash 对真实搜索证据的判断质量或账单。未开始自适应分块与完整评测。
 

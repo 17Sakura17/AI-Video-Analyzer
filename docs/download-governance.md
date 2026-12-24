@@ -141,6 +141,8 @@ flowchart TD
 
 使用独立的 Linux 测试环境和空的临时数据卷，避免与已有任务共用数据库。以下命令从项目根目录运行，需安装 JDK 21、Node.js 22、Python 3、yt-dlp、FFmpeg 和 Docker Compose。等待服务就绪后执行测试。此处给出仓库中对应的 Compose 启动方式，本次验证使用相同的回环端口直接启动中间件，对象服务使用本地替身。
 
+若使用[本地构建的 MinIO 镜像](local-setup.md#3-准备-minio-镜像)，先在本次测试终端执行 `export IT_MINIO_IMAGE=ai-video-analyzer-local/minio:RELEASE.2025-09-07T16-13-09Z`。隔离 Compose 单独读取 `IT_MINIO_IMAGE`。
+
 ```bash
 docker compose -p ava-download-it -f scripts/compose.integration.yml up -d mysql redis namesrv broker objects
 export IT_ROCKETMQ=true IT_YTDLP="$(command -v yt-dlp)"

@@ -1,105 +1,62 @@
-# AI-Video-Analyzer 系统架构
+# 从视频接入到证据回看
 
-## 当前在线导入链路
+[首页](../README.md) · [源码与测试](development.md) · [在线资料权限](online-sources.md) · [下载限流与恢复](download-governance.md)
 
-所有联网原片下载共用导入主题。本地分片上传沿用原链路。后端先按用户和视频查找可复用结果，确实需要下载时，才在数据库事务中检查用户和全局积压、当日用量与提交令牌。Consumer 取得视频锁和用户下载名额后，才启动原片下载。等待名额的消息交给定时补投，不占用消费线程或业务重试次数。
+Web 工作台和 Chrome 扩展共用 Spring Boot API。控制器受理请求，消费者在后台执行。用户可以先把视频加入资料库，再对同一份视频提出不同问题。
 
-- [下载限流与资源治理](download-governance.md)包括完整流程图、V10 迁移、Redis 键、字节统计、失败恢复与隔离测试。
-- [2026-12-19 重构报告](refactor-report-2026-12-19.md)记录其余模块的执行路径、状态契约和升级步骤。
-
-## 历史架构图
-
-> 以下保留旧版设计、图示或实验记录。在线下载以本页上方的现行说明为准。
-
-以下图示对应 2026-12-13 的 Windows 11 本地配置。编号 01 到 07 表示一次新分析的主要步骤。命中已有结果时可直接返回，命中中间断点时只恢复剩余步骤。
-
-[高清 PNG](images/AI-Video-Analyzer-architecture.png) · [矢量 SVG](images/AI-Video-Analyzer-architecture.svg) · [可编辑 draw.io 文件](images/AI-Video-Analyzer-architecture.drawio)
-
-![AI-Video-Analyzer 从视频导入、任务调度到多模态解析、RAG、Agent 校验和 SSE 回传的架构总图](images/AI-Video-Analyzer-architecture.png)
-
-## 进程与数据流
-
-工作台通过 Vite 代理访问后端，可选 Chrome 扩展直接访问 9090。API、消息消费者、转写线程池与 Agent 在同一个 Spring Boot 进程中运行。下图按部署位置展示连接关系，端口采用主机映射值。
+## 视频如何入库
 
 ```mermaid
-flowchart TB
-  subgraph win["Windows 11 主机"]
-    web["Vue 3 工作台 · 5173"]
-    ext["Chrome 侧边栏（可选）"]
-    subgraph jvm["Spring Boot · Java 21 · 9090"]
-      api["REST 接口与鉴权"]
-      ingest["上传、在线导入与播放"]
-      dispatch["分析调度"]
-      worker["VideoAnalysisConsumer"]
-      ctx["VideoContext 构建"]
-      rag["分块与证据检索"]
-      agent["Planner → Executor → Critic"]
-      ck["AgentCheckpointService"]
-      stream["TaskEventService"]
-      tx["独立转写与音频导出"]
-    end
-    tools["本地工具 · yt-dlp / FFmpeg / Tesseract"]
-  end
-  subgraph docker["Docker Desktop"]
-    mq["RocketMQ · NameServer 与 Broker"]
-    db[("MySQL · 3307")]
-    cache[("Redis · 6379")]
-    obj[("MinIO · 9000")]
-    vec[("Qdrant · 6333")]
-  end
-  subgraph cloud["硅基流动 HTTPS API"]
-    asr["SenseVoiceSmall"]
-    emb["BAAI/bge-m3"]
-    llm["DeepSeek-V4.1-Flash"]
-  end
-  web -->|Vite 代理| api
-  ext -->|直连| api
-  api --> ingest
-  api --> dispatch
-  api --> tx
-  api -->|搜索证据| rag
-  ingest -->|链接下载| tools
-  ingest -->|分片与视频| obj
-  ingest -->|媒体记录| db
-  obj -.->|预签名播放| web
-  dispatch -->|去重与限流| cache
-  dispatch --> mq --> worker
-  worker -->|检查断点| ck
-  worker -->|需要解析| ctx
-  ctx --> tools
-  ctx --> asr
-  ctx -->|存储证据帧| obj
-  tx --> tools
-  tx -->|语音转写| asr
-  ctx -->|长视频| rag
-  ctx -->|短视频原片段| agent
-  rag -->|摘要与检索规划| llm
-  rag --> emb
-  rag <-->|索引与召回| vec
-  rag -->|带时间戳的原始片段| agent
-  agent -.->|按反馈补证| rag
-  agent --> llm
-  agent --> ck
-  ck <-->|持久化| db
-  ck <-->|读写缓存| cache
-  worker -->|任务状态| stream
-  agent -->|阶段事件| stream
-  tx -->|转写事件| stream
-  stream <-->|发布与订阅| cache
-  stream -.->|SSE| web
-  stream -.->|SSE| ext
+flowchart TD
+    A["本地文件"] --> B["分片写入 MinIO，Redis 记录进度"]
+    B --> C["按上传 ID 合并，保存媒体和回执"]
+    D["在线链接"] --> E{"已有媒体满足本次请求？"}
+    E -->|是| F["复用媒体记录"]
+    E -->|否| G["保存导入任务，投递至导入主题"]
+    G --> H["消费者复查原片、配额和采集权限"]
+    H --> I["按需下载或复用原片"]
+    H --> J["按平台获取可用资料"]
+    I --> K["更新媒体与资料状态"]
+    J --> K
+    C --> L["个人资料库"]
+    F --> L
+    K --> L
 ```
 
-## 从图定位源码
+- **本地文件**　服务端先写入分片再记录状态。合并受 Redisson 锁保护。合并成功但响应丢失时，按用户和上传 ID 查回已有记录并恢复回执。[合并服务](../server/src/main/java/com/example/server/service/ChunkUploadService.java) · [V9 唯一约束](../server/src/main/resources/db/migration/V9__chunk_upload_receipt.sql)
+- **YouTube**　可将已有原片与链接关联。需要新原片且具备权限时，下载与资料采集可并行。只登记资料的记录保留 `REFERENCE` 状态，无法提供原片语音或画面证据。
+- **B 站与其他链接**　共用导入队列。B 站普通投稿通过独立开关控制接入，取得元数据后再按配置采集评论。[导入调度](../server/src/main/java/com/example/server/service/VideoImportDispatchService.java) · [媒体入库](../server/src/main/java/com/example/server/service/MediaIngestService.java)
 
-| 模块 | 行为与入口 |
+## 问题如何变成可核对的引用
+
+以「讲者承诺了 15 万元收益吗？观众如何理解？」为例。讲者的话、画面上的演算和评论中的追问需要分开引用。
+
+1. **决定策略与来源。** [StrategyRouter](../server/src/main/java/com/example/server/service/StrategyRouter.java) 联合选择分析策略和所需来源。[SourcePlan](../server/src/main/java/com/example/server/service/SourcePlan.java) 合并用户的明确限制。路由超时或策略与视频数量不符时使用规则回退。服务器按视频核对归属与资料快照。
+2. **补齐片内证据。** 需要原片时，优先复用可用的上下文和索引。[VideoContextService](../server/src/main/java/com/example/server/service/VideoContextService.java) 用独立线程池处理语音与关键帧，按时间合并转写和 OCR。系统记录识别失败的时段或帧时间，供最终报告说明。
+3. **先定位内容块，再选原句。** [语义分块器](../server/src/main/java/com/example/server/service/SemanticChunkPlanner.java) 默认比较相邻 60 秒窗口，目标块长 5 分钟。规划超时退回固定分块。语音和画面同时启用时，[检索服务](../server/src/main/java/com/example/server/service/VideoEvidenceRetrievalService.java) 按语义 60%、文本 25%、画面 15% 计算块分。展开前 3 个块后再为片段排序。在线资料按来源权重和配额参与筛选。
+4. **核对结论。** 讲者的原话可以定位到视频时间戳，评论保留平台出处。如果评论不可用，报告说明缺少观众证据。评论中的疑问本身无法证明讲者承诺过收益。
+
+| 策略 | 检索与生成的顺序 | 核对方式 |
+| --- | --- | --- |
+| Stuff | 检索证据，生成一次回答 | Java 校验引用。路由和检索规划可能另有模型调用。 |
+| [Planner–Executor–Critic](../server/src/main/java/com/example/server/service/AgentLoopService.java) | 初检、规划、执行、评审 | 按缺口调整计划、补查证据或重写草稿。 |
+| [Map–Reduce](../server/src/main/java/com/example/server/service/LibraryAnalysisService.java) | 先确定共同比较维度，再逐片检索、并行提取、汇总 | [LibraryReasoning](../server/src/main/java/com/example/server/service/LibraryReasoning.java) 核对视频归属和引用，按需修订争议段落。 |
+
+## 如何从中断处继续
+
+[任务队列](../server/src/main/java/com/example/server/task/TaskQueue.java)先落库再发送消息。默认通过 `video-import-topic` 调度导入，单片与多片分析共用 `video-analysis-topic`。前端通过 SSE 接收进度，断开后可以按任务 ID 查询。
+
+| 异常 | 恢复机制 |
 | --- | --- |
-| 客户端 | [Web 工作台](../client/src/useAnalysisWorkspace.js) 管理分析、回看和追问。[扩展侧边栏](../extension/sidepanel.js) 支持提交视频页链接与接收进度。 |
-| 媒体接入 | [分片上传](../server/src/main/java/com/example/server/service/ChunkUploadService.java) 在 Redis 记录进度，将分片存入 MinIO。[导入服务](../server/src/main/java/com/example/server/service/MediaIngestService.java) 处理整传和在线链接。 |
-| 队列与恢复 | [分析调度](../server/src/main/java/com/example/server/service/AnalysisDispatchService.java) 投递新任务。[消费者](../server/src/main/java/com/example/server/consumer/VideoAnalysisConsumer.java) 处理幂等、重试和终止状态。[断点仓库](../server/src/main/java/com/example/server/repository/AgentCheckpointRepository.java) 先查 Redis，必要时回读 MySQL。 |
-| 视频解析 | [VideoContextService](../server/src/main/java/com/example/server/service/VideoContextService.java) 并行处理语音和画面，保留时间戳。媒体级断点可复用上下文和分块，计划、草稿和结果按目标及模式区分。 |
-| 检索 | [长视频上下文](../server/src/main/java/com/example/server/service/LongVideoContextService.java) 根据时长选择路径。[证据检索](../server/src/main/java/com/example/server/service/VideoEvidenceRetrievalService.java) 先按块排序，再对原片段重排。图中 60%、25%、15% 是块级权重。 |
-| Agent | [分析循环](../server/src/main/java/com/example/server/service/AgentLoopService.java) 接受检索结果并根据 Critic 反馈修订。当前 120 秒总预算包含检索与分析，排除之前的多模态解析。[模型客户端](../server/src/main/java/com/example/server/utils/DeepSeekUtils.java) 只向文本模型发送必要证据。 |
-| 事件与管理 | [任务事件](../server/src/main/java/com/example/server/service/TaskEventService.java) 通过 Redis Pub/Sub 分发并以 SSE 推送。[管理接口](../server/src/main/java/com/example/server/controller/AdminController.java) 支持查看和重放已登记的失败任务。 |
+| 同一请求并发提交 | Redis 短时占位，配合数据库唯一键和状态复查，尽量复用同一个任务 ID。 |
+| 投递未收到确认 | 后台扫描待发送记录，沿用任务 ID 补投。消费端加锁并复查状态，处理重复投递。 |
+| 同一原片换问题 | 校验内容指纹与索引版本，复用有效的视频上下文和分块。缺失的向量点可按原 ID 补建。 |
+| 分析在评审前中断 | [阶段存储](../server/src/main/java/com/example/server/task/TaskStages.java)与 [Agent 检查点](../server/src/main/java/com/example/server/service/AgentCheckpointService.java)按任务保存有效产物，恢复时核对输入和版本。 |
+| 只有第三部视频的 Map 失败 | 逐片验证已保存结果，前两部输入未变且结果有效时，只补做第三部，随后汇总。[故障注入记录](refactor-report-2026-12-19.md#端到端联调与模拟边界) |
+| Qdrant 或查询向量不可用 | 可用已有向量在本地计算相似度。查询向量缺失时保留关键词与画面匹配。 |
 
-部署配置见 [Compose](../docker-compose.yml)、[本机覆盖配置](../docker-compose.override.yml)、[后端配置](../server/src/main/resources/application.properties) 和 [Windows 启停说明](windows-local.md)。
+## 资源与数据边界
+
+[令牌桶](../server/src/main/resources/quota.lua)分别控制新下载、平台采集和分析提交。采集按用户和平台计量，一次任务可能发出多次分页请求。下载另有积压名额与每日字节账本。知识库任务内的并行调用通过 [LibraryBudget](../server/src/main/java/com/example/server/service/LibraryBudget.java) 预占同一次执行的请求次数、Token 和估算费用。
+
+MySQL 保存任务、资料快照与阶段结果。Redis 承担缓存、锁、限流和进度分发。MinIO 保存原片与媒体文件，Qdrant 提供向量检索。原片可复用时，用户归属、成员关系和平台资料授权仍需逐项核验。

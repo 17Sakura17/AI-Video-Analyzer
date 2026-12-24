@@ -1,12 +1,10 @@
 # 第四阶段 · 联网事实核查
 
-## 本机体验与配置
+> 历史记录。文中的接口、配置、提交号和测试环境对应当时版本。现行说明见[系统架构](../architecture.md)和[本地部署](../local-setup.md)。
 
-基线 `feature/video-enhancement` 的 `1c4b633`。打开[隔离工作台](http://127.0.0.1:5175/)，已有体验账号保存在本机 `.recovery/phase3/体验账号.txt`，也可自行注册。使用正常工作台，不要进入演示模式。服务器为 `127.0.0.1:19095`，数据库为 `ai_video_analyzer_v4_test_1214`，Redis 使用第 8 库。沿用第三阶段消息主题和视频向量集合。
+## 当时的核查配置
 
-2026-12-15 最终收尾：隔离预览的 `.env` 已开启 YouTube 下载及 B站导入、评论、处理、跨视频知识库使用，关闭 YouTube 跨视频知识库使用；B站访客评论仍为 3 条上限。最终启动步骤见[本机部署记录](windows-local.md)。复用测试媒体 62 完成了 MySQL → Embedding → Qdrant → 多源检索 → 知识库 Agent 回答，证据为 1 条简介和 3 条评论，未进行 ASR/OCR、未重新下载视频。
-
-在项目根目录的 `.env` 中只需填写 `DEEPSEEK_SEARCH_API_KEY`，使用 DeepSeek 官方密钥。保留以下配置，切勿在前端或 `.env.example` 放入真实密钥。
+核查单独读取服务端 `DEEPSEEK_SEARCH_API_KEY`。复测前核对服务授权和费用，切勿把密钥写入模板或前端。
 
 ```dotenv
 FACT_CHECK_ENABLED=true
@@ -14,15 +12,6 @@ DEEPSEEK_SEARCH_API_KEY=
 DEEPSEEK_SEARCH_URL=https://api.deepseek.com/v1/tools/search
 DEEPSEEK_FETCH_URL=https://api.deepseek.com/v1/tools/fetch
 ```
-
-等当前任务结束后，在项目根目录 PowerShell 中运行以下命令。若重启电脑后 Docker 尚未运行，先打开 Docker Desktop，等引擎就绪并运行 `docker compose start`。脚本使用本机已打包的 JAR，保留已运行的 5175 前端，缺少前端进程时自动启动。只更新 Key 无需重新构建。不要用默认 9090 启动脚本替代隔离预览脚本。
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows-fact-preview.ps1
-Invoke-RestMethod http://127.0.0.1:5175/health
-```
-
-`FACT_CHECK_ENABLED` 控制服务器是否允许请求。前端“联网核查”默认关闭。明确要求验证事实、核查数据或查询最新外部信息时，前端规则会提示已识别核查请求，明确禁止联网优先。普通总结、提取和观点对比不会默认搜索。规则可能漏判或误判复杂语句，可用开关和明确的“不要联网”控制。只对允许向外部服务发送公开检索词的素材启用。
 
 ## 原回答和核查的边界
 
@@ -58,7 +47,7 @@ Redis 的 `fact:search:` 键按用户、接口、数量和关键词摘要隔离�
 
 ## 验收与回退
 
-- 无密钥时可用体验账号打开单视频或知识库已有回答，点“联网核查原回答”。原文末尾应显示未配置提示。再开页面只读已存记录。
+- 无密钥时可打开单视频或知识库已有回答，点“联网核查原回答”。原文末尾应显示未配置提示。再开页面只读已存记录。
 - 填好密钥并重启后，选择有授权、包含明确公开事实和时间戳的视频。先关闭开关做普通总结，记录原文。再点“联网核查原回答”，确认原回答逐字保留，出现独立尾注、核查时间及对应视频位置。核对引用链接、摘录、数据口径和发布日期；无有效证据时应明确标明不足。
 - 在知识库试一次普通问答和一次观点对比，分别通过开关或“核查视频中这组数据是否属实”触发。原段落和引用应保留。对照官方用量记录查看新查询最多一次搜索，摘要不足时最多一次抓取。同一回答一小时内再点可复用成功报告。不要把成功报告复用误当成 Search 缓存命中。
 - 关闭功能可设 `FACT_CHECK_ENABLED=false` 后重启。仅隔离库应用 V6，保留原业务库。回退旧版本前检查 Flyway 版本兼容性及隔离备份，不覆盖现有数据。

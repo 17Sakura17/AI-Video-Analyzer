@@ -1,7 +1,7 @@
 # Rebuild only if the local image has been removed.
 $ErrorActionPreference='Stop'
 $tag='RELEASE.2025-09-07T16-13-09Z'
-$tools = if ($env:AI_VIDEO_ANALYZER_TOOLS) { $env:AI_VIDEO_ANALYZER_TOOLS } else { 'E:\aivideo\AI-Video-Analyzer-tools' }
+$tools = if ($env:AI_VIDEO_ANALYZER_TOOLS) { $env:AI_VIDEO_ANALYZER_TOOLS } else { [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\AI-Video-Analyzer-tools')) }
 $src = Join-Path $tools 'minio-build'
 $image="ai-video-analyzer-local/minio:$tag"
 if(docker.exe image ls -q $image){Write-Host "$image already built";return}

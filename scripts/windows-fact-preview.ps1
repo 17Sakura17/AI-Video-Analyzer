@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 Set-Location -LiteralPath $root
-$tools = if ($env:AI_VIDEO_ANALYZER_TOOLS) { $env:AI_VIDEO_ANALYZER_TOOLS } else { 'E:\aivideo\AI-Video-Analyzer-tools' }
+$tools = if ($env:AI_VIDEO_ANALYZER_TOOLS) { $env:AI_VIDEO_ANALYZER_TOOLS } else { [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\AI-Video-Analyzer-tools')) }
 $java = "$tools\jdk-21.0.13.1+2\bin\java.exe"
 $node = "$tools\node-v22.24.0-win-x64\node.exe"
 $env:Path = "$tools\ffmpeg-9.1-essentials_build\bin;$tools\tesseract;$env:Path"

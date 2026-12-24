@@ -1,8 +1,8 @@
 # 第六阶段收尾 · 2026-12-15
 
-> 以下保留旧版设计、图示或实验记录。当前执行路径、状态契约和升级步骤见[2026-12-19 重构报告](refactor-report-2026-12-19.md)。
+> 历史记录。文中的接口、配置、提交号和测试环境对应当时版本。现行说明见[系统架构](../architecture.md)和[本地部署](../local-setup.md)。
 
-基于 `8837e68`。本次使用本地测试、历史证据和缓存向量，没有发送 LLM、Embedding、ASR、OCR、Search 或 Fetch 请求。保留 [历史报告](../evaluation/report.md) 和原始结果，未改业务数据、索引或前端。以下结果单独记录。
+基于 `8837e68`。本次使用本地测试、历史证据和缓存向量，没有发送 LLM、Embedding、ASR、OCR、Search 或 Fetch 请求。保留 [历史报告](../../evaluation/report.md) 和原始结果，未改业务数据、索引或前端。以下结果单独记录。
 
 ## 观点对比
 
@@ -14,18 +14,20 @@
 
 ## 缓存窗口重排
 
+> 这项实验只保留历史对照数据。当前检索流程没有启用窗口向量重排。
+
 仅用于知识库普通共享查询中含汉字且无对比维度的问题。双字匹配沿用原版已验证的实现，问题向量仍来自原问题。无新向量请求。检索阶段先按原逻辑评分，再于来源配额截取之前，在同一个块、同一种定时来源内按分数从高到低分组。组内与最高分相差不超过 0.01，防止连续近分串联。0.01 是本次选定的保守范围，未做新一轮参数搜索。
 
 发现近分组后，最多读取一次该媒体的 media:windows:v1。沿用切分时的分窗、ASR 优先、OCR 兜底、文本截断和模型名加文本哈希。利用原问题向量与已有窗口向量的余弦相似度稳定排序。组内复用原排名位置和分值，避免改变跨来源及跨视频的分数分布。窗口度量反映该时间段的主题，可能主要来自语音，不能单独证明 OCR 文字的相关性。缓存缺失、维度不符、非有限值或零向量时，受影响的组沿用原顺序。缓存不可读时整次沿用原顺序。不写回、不补算。
 
-固定切分与语义切分保留原配置。默认固定 5 分钟，语义最短、目标、最长分别为 3、5、8 分钟，阈值 0.6。缺少窗口缓存的固定块仍按原逻辑排序。分别设置 `LIBRARY_QUERY_BIGRAMS=false` 和 `LIBRARY_WINDOW_RERANK=false` 并重启可关闭对应功能。预览脚本不再覆盖默认值。需要整体退回时使用 8837e68 和原配置。本机旧预览包位于 `.recovery/phase4/preview-8837e68.jar`。
+当时的实验默认使用固定 5 分钟块，语义分块的最短、目标与最长时长分别为 3、5、8 分钟，阈值为 0.6。缺少窗口缓存时沿用原排序。
 
 ## 只读回放
 
 在 server 目录使用 Java 21 和已有 Maven 依赖执行。
 
 ```powershell
-.\mvnw.cmd -o "-Dtest=ArchivedWindowRankingTest,LibraryRepairTest,WindowRerankerTest,SourceAwareAgentTest,LibraryAnalysisTest,SemanticChunkPlannerTest" test
+.\mvnw.cmd -o "-Dtest=ArchivedWindowRankingTest,LibraryRepairTest,SourceAwareAgentTest,LibraryAnalysisTest,SemanticChunkPlannerTest" test
 .\mvnw.cmd -o package
 ```
 

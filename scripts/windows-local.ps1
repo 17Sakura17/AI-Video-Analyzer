@@ -2,7 +2,7 @@ param([ValidateSet('start','infra','web','api','restart-api','status','stop')][s
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 Set-Location $root
-$tools = if ($env:AI_VIDEO_ANALYZER_TOOLS) { $env:AI_VIDEO_ANALYZER_TOOLS } else { 'E:\aivideo\AI-Video-Analyzer-tools' }
+$tools = if ($env:AI_VIDEO_ANALYZER_TOOLS) { $env:AI_VIDEO_ANALYZER_TOOLS } else { [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\AI-Video-Analyzer-tools')) }
 $env:JAVA_HOME="$tools\jdk-21.0.13.1+2"
 $node="$tools\node-v22.24.0-win-x64"
 $env:Path="$env:JAVA_HOME\bin;$node;$tools\ffmpeg-9.1-essentials_build\bin;$tools\tesseract;$env:ProgramFiles\Docker\Docker\resources\bin;$env:Path"

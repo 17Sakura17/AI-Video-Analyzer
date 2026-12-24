@@ -55,7 +55,7 @@ python evaluation/rag100/tools/replay.py
 
 [复跑脚本](tools/replay.py) 按 [source.sha256](source.sha256) 核验六个关键文件，在临时目录复制 server 的源码和 pom.xml，加载 [Rag100Test.java](tools/Rag100Test.java)，逐题核对 600 组排名、来源、候选块和分数。原项目的 Java 源码保持不变。首次运行和重复运行的排名文件完全相同。
 
-- 本次评测基于 [1f43de7](https://github.com/17Sakura17/AI-Video-Analyzer/tree/1f43de76100d7bb26c0e820a3593ec28096253d7)。若主分支源码发生变化，可在命令末尾传入该版本的本地仓库根目录。
+- 本次评测基于提交 `1f43de76100d7bb26c0e820a3593ec28096253d7`（[源码指纹](source.sha256)）。若主分支源码发生变化，可在命令末尾传入该版本的本地仓库根目录。
 - 环境变量 `RAG100_MVN` 可指定 Maven 可执行文件，`RAG100_MOCKITO` 可指定 Mockito 5.17.0 的 JAR 文件。依赖已缓存时可设置 `RAG100_OFFLINE=1`。
 - [bge-m3.f32](data/bge-m3.f32) 含 1,717 条经过 L2 归一化的 1,024 维向量，以小端 float32 连续存储，每条 4,096 字节。行序依次对应 [1,400 条原文](data/sources.json)、[217 个去重块输入](data/chunk_inputs.json)、[100 个问题](data/query_inputs.json)。[reference.sha256](reference.sha256) 记录向量文件和原始排名的校验值。
 
