@@ -9,19 +9,19 @@ const DEFAULT_GOAL = '理解视频核心内容，提炼关键结论，并给出�
 
 const GOAL_PRESETS = [
   {
-    title: '学习笔记',
-    description: '章节、知识点与复习建议',
-    prompt: '生成结构化学习笔记，按章节提炼知识点，引用关键时间戳，并给出复习建议'
+    title: '标题与内容核对',
+    description: '标题承诺与正文对照',
+    prompt: '结合视频标题、简介和视频原文，分析标题中的核心主张是否得到视频内容的充分支持，指出可能存在的夸大、遗漏或附加条件，并提供时间戳证据。'
   },
   {
-    title: '会议纪要',
-    description: '结论、分歧与待办事项',
-    prompt: '生成会议纪要，整理核心议题、明确结论、分歧点和待办事项，并引用对应时间戳'
+    title: '观众观点分析',
+    description: '评论共识与争议焦点',
+    prompt: '结合视频原文和观众评论，提取作者的核心观点，归纳观众的主要共识、反对意见和争议焦点，区分作者观点与观众观点，并提供对应证据。'
   },
   {
-    title: '操作手册',
-    description: '步骤、条件与异常处理',
-    prompt: '生成可执行操作手册，提取前置条件、操作步骤、注意事项和异常处理，并引用对应时间戳'
+    title: '数据与论据分析',
+    description: '关键数据与论证依据',
+    prompt: '提取视频中的关键数据、统计指标和论证依据，结合语音转写与画面文字，分析数据的适用条件、统计口径和论证局限性，标注对应时间戳。'
   }
 ]
 const STAGE_LABELS = {
@@ -601,7 +601,7 @@ export function useAnalysisWorkspace({
     const question = sidebar.value.followUp.trim()
     if (!question || sidebar.value.checking || sidebar.value.followUpLoading || sidebar.value.loading || sidebar.value.rerunLoading) return
     if (demoMode) {
-      sidebar.value.content += `\n\n## 追问\n${question}\n\n根据 08:42 的讲解，迭代写法使用显式栈保存待访问节点，时间复杂度仍为 O(n)，额外空间复杂度为 O(h)。`
+      sidebar.value.content += `\n\n## 追问\n${question}\n\n[08:42] 讲者假设期末市值为 15 万元，扣除累计投入的 12 万元，差额为 3 万元。这个差额取决于期末市值，单凭投入金额无法预测。`
       sidebar.value.followUp = ''
       onAnswerAppended()
       return
@@ -651,9 +651,9 @@ export function useAnalysisWorkspace({
           startMs: 522000,
           endMs: 582000,
           source: 'ASR+OCR',
-          snippet: '迭代遍历使用显式栈保存待访问节点，画面展示了前序遍历顺序。',
-          transcript: '迭代遍历使用显式栈保存待访问节点。',
-          ocrTexts: ['前序遍历：根节点、左子树、右子树']
+          snippet: '假设期末市值为 15 万元，减去累计投入的 12 万元，差额为 3 万元。',
+          transcript: '假设十年后账户里有 15 万元，减去投入的 12 万元，差额是 3 万元。',
+          ocrTexts: ['假设期末市值 15 万元', '15 万元 − 12 万元 = 3 万元']
         }]
         if (requestVersion === evidenceRequestVersion) {
           sidebar.value.evidenceResults = demoResults

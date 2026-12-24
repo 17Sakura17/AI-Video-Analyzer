@@ -4,6 +4,7 @@ import { useAnalysisWorkspace } from './useAnalysisWorkspace.js'
 import { clearAuthToken, setAuthToken } from './api.js'
 import { waitForImport } from './importTask.js'
 import { wantsCheck } from './factCheck.js'
+import { DEMO_ITEM } from './demoData.js'
 
 const item = { id: 7, filename: 'sample.mp4' }
 
@@ -79,6 +80,46 @@ function setup() {
   })
   return { ...workspace, starts, stops, messages }
 }
+
+test('快捷模板作为可编辑的普通目标提交，不隐式触发联网核查', async () => {
+  const submitted = []
+  globalThis.fetch = async url => {
+    if (url.startsWith('/analysis/ai?')) {
+      submitted.push(new URLSearchParams(url.split('?')[1]))
+      return json({ taskId: 'preset-' + submitted.length })
+    }
+    return json({ state: 'NOT_STARTED' })
+  }
+  const presets = setup().goalPresets
+  assert.deepEqual(presets.map(p => p.title), ['标题与内容核对', '观众观点分析', '数据与论据分析'])
+  for (const { prompt } of presets) {
+    assert.equal(wantsCheck(prompt), false)
+    const workspace = setup()
+    await workspace.openAgent(item)
+    const goal = prompt + '请分三点说明。'
+    workspace.sidebar.value.goal = goal
+    await workspace.submitAgent()
+    assert.deepEqual(Object.fromEntries(submitted.at(-1)), { id: String(item.id), goal })
+  }
+  assert.equal(submitted.length, presets.length)
+})
+
+test('金融科普演示的原文、证据、追问与期末市值假设一致', async () => {
+  const demo = useAnalysisWorkspace({ demoMode: true })
+  await demo.openAgent(DEMO_ITEM)
+  demo.showDemoResult()
+  const state = demo.sidebar.value
+  assert.match(state.title, /指数基金定投/)
+  state.evidenceQuery = '期末市值'
+  await demo.searchEvidence()
+  const [hit] = state.evidenceResults
+  assert.ok(DEMO_ITEM.transcriptText.includes(hit.transcript))
+  assert.equal(hit.startMs, (8 * 60 + 42) * 1000)
+  assert.ok(state.content.includes('[08:42] ' + hit.snippet))
+  state.followUp = '15 万元是确定的吗？'
+  await demo.submitFollowUp()
+  assert.match(state.content.split('## 追问').at(-1), /假设期末市值为 15 万元/)
+})
 
 test('late history cannot replace a new submission and old metadata is cleared', async () => {
   const history = deferred()
