@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue'
 import { apiRequest, captureAuthSession } from './api.js'
-import { DEMO_EVALUATION, DEMO_ITEM, DEMO_PLAN, DEMO_RESULT, DEMO_TRACE } from './demoData.js'
+import { DEMO_EVALUATION, DEMO_ITEM, DEMO_PLAN, DEMO_TRACE, demoAnswer, demoReport, demoSearch, lesson } from './demoData.js'
 import { renderMarkdown } from './markdown.js'
 import { wantsCheck, requestCheck } from './factCheck.js'
 import { isTerminalStatus, partialNotice } from './taskEventsPolicy.js'
@@ -121,7 +121,7 @@ export function useAnalysisWorkspace({
   }
 
   const closeSidebar = () => {
-    if (sidebar.value.type === 'ai' && sidebar.value.mediaId) {
+    if (!demoMode && sidebar.value.type === 'ai' && sidebar.value.mediaId) {
       saveGoalDraft(sidebar.value.mediaId, sidebar.value.goal)
     }
     evidenceRequestVersion += 1
@@ -131,6 +131,11 @@ export function useAnalysisWorkspace({
   }
 
   const loadPlayback = async id => {
+    if (demoMode) {
+      sidebar.value.playbackUrl = lesson.src
+      sidebar.value.playbackError = ''
+      return
+    }
     const panel = sidebar.value
     const isCurrentSession = captureAuthSession()
     const isCurrent = () => sidebar.value === panel && isCurrentSession()
@@ -409,8 +414,8 @@ export function useAnalysisWorkspace({
     const historyVersion = ++historyRequestVersion
     const isCurrent = captureWorkspace()
     evidenceRequestVersion += 1
-    const goal = loadGoalDraft(item.id)
-    const taskId = loadTaskDraft(item.id, goal)
+    const goal = demoMode ? DEFAULT_GOAL : loadGoalDraft(item.id)
+    const taskId = demoMode ? '' : loadTaskDraft(item.id, goal)
     sidebar.value = {
       ...createSidebarState(),
       visible: true,
@@ -419,9 +424,8 @@ export function useAnalysisWorkspace({
       goal,
       taskId
     }
-    if (demoMode) return
-
     loadPlayback(item.id)
+    if (demoMode) return
     try {
       const params = new URLSearchParams({ id: String(item.id), goal, taskId: sidebar.value.taskId || '' })
       const response = await apiRequest(`/analysis/analysis-status?${params}`)
@@ -463,7 +467,7 @@ export function useAnalysisWorkspace({
   const showDemoResult = () => {
     sidebar.value.mode = 'result'
     sidebar.value.loading = false
-    sidebar.value.content = DEMO_RESULT
+    sidebar.value.content = demoReport(sidebar.value.goal, GOAL_PRESETS)
     if (!sidebar.value.plan) sidebar.value.plan = DEMO_PLAN
     sidebar.value.trace = DEMO_TRACE
     sidebar.value.evaluation = DEMO_EVALUATION
@@ -480,7 +484,7 @@ export function useAnalysisWorkspace({
     // 后端、SSE scope 与异步回调必须使用同一份归一化目标，否则前后空格会让当前任务判定失配。
     sidebar.value.goal = goal
     sidebar.value.error = ''
-    saveGoalDraft(mediaId, goal)
+    if (!demoMode) saveGoalDraft(mediaId, goal)
     Object.assign(sidebar.value, {
       plan: null, trace: null, evaluation: null, feedback: null,
       followUp: '', followUpLoading: false, feedbackLoading: false,
@@ -601,7 +605,7 @@ export function useAnalysisWorkspace({
     const question = sidebar.value.followUp.trim()
     if (!question || sidebar.value.checking || sidebar.value.followUpLoading || sidebar.value.loading || sidebar.value.rerunLoading) return
     if (demoMode) {
-      sidebar.value.content += `\n\n## 追问\n${question}\n\n[08:42] 讲者假设期末市值为 15 万元，扣除累计投入的 12 万元，差额为 3 万元。这个差额取决于期末市值，单凭投入金额无法预测。`
+      sidebar.value.content += `\n\n## 追问\n${question}\n\n${demoAnswer(question)}`
       sidebar.value.followUp = ''
       onAnswerAppended()
       return
@@ -647,17 +651,9 @@ export function useAnalysisWorkspace({
     sidebar.value.evidenceResults = []
     try {
       if (demoMode) {
-        const demoResults = [{
-          startMs: 522000,
-          endMs: 582000,
-          source: 'ASR+OCR',
-          snippet: '假设期末市值为 15 万元，减去累计投入的 12 万元，差额为 3 万元。',
-          transcript: '假设十年后账户里有 15 万元，减去投入的 12 万元，差额是 3 万元。',
-          ocrTexts: ['假设期末市值 15 万元', '15 万元 − 12 万元 = 3 万元']
-        }]
-        if (requestVersion === evidenceRequestVersion) {
-          sidebar.value.evidenceResults = demoResults
-        }
+        const results = demoSearch(query, sidebar.value.evidenceSources)
+        sidebar.value.evidenceResults = results
+        if (!results.length) sidebar.value.evidenceError = '当前来源未找到匹配内容，试试“投入”或“市值”。'
         return
       }
       const params = new URLSearchParams({

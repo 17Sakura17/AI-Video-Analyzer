@@ -2,7 +2,8 @@
   <section class="kb" aria-labelledby="kb-title">
     <header class="page-heading">
       <div>
-        <h1 id="kb-title">视频知识库</h1>
+        <div class="kicker"><i></i>视频知识库</div>
+        <h1 id="kb-title">跨视频对比</h1>
         <p>选择同一知识库中的视频，围绕一个问题对比分析。</p>
       </div>
       <button @click="$emit('close')">返回工作台</button>
@@ -11,6 +12,7 @@
     <button v-if="retryJob" :disabled="busy || saving" @click="restore(retryJob, epoch)">重新读取原任务</button>
     <div class="columns">
       <aside>
+        <h2 class="collection">选择素材</h2>
         <form class="row" @submit.prevent="create">
           <input v-model.trim="name" aria-label="新知识库名称" maxlength="80" placeholder="新知识库名称" />
           <button :disabled="!name || saving" class="lime">创建</button>
@@ -49,7 +51,7 @@
       </aside>
       <article>
         <form @submit.prevent="ask">
-          <div class="row"><h2>跨视频分析</h2><small>自动选择策略</small></div>
+          <div class="row"><h2>希望对照哪些内容？</h2><small>自动选择策略</small></div>
           <textarea v-model="question" rows="3" maxlength="1000" :disabled="busy" aria-label="分析问题"
                     placeholder="例如，这些视频分别提出了哪些方案？对比它们的共同点和分歧。" />
           <label><input v-model="ordered" type="checkbox" :disabled="busy" /> 按勾选顺序分析</label>
@@ -93,8 +95,9 @@
           </template>
         </div>
         <div class="hint" v-else>
-          <h3>从问题开始</h3>
-          <p>询问细节时，系统会从所选视频中检索证据。询问异同或冲突时，系统会确定统一维度，分别提取观点后对照分析。</p>
+          <h3>用一个具体问题试试</h3>
+          <button type="button" class="suggestion" v-for="q in examples" :key="q" @click="question = q">{{ q }} <span>↗</span></button>
+          <p>选中问题后可以编辑。引用会注明视频和来源，片中证据可以按时间戳回看。</p>
         </div>
       </article>
     </div>
@@ -117,6 +120,10 @@ import { renderMarkdown } from './markdown.js'
 
 const props = defineProps({ userId: Number, media: Array })
 defineEmits(['close'])
+const examples = [
+  '对比各视频的核心结论，分别给出支持它们的原话与时间戳。',
+  '哪些数据采用了不同的前提或统计口径？请分开列出作者观点和观众意见。'
+]
 const root = '/media/libraries'
 const libraries = ref([]), active = ref(null), chosen = ref([]), pick = ref('')
 const ordered = ref(false)
@@ -337,7 +344,12 @@ button:hover, summary:hover { color:var(--accent-lime); border-color:var(--accen
 button:disabled { cursor:default; opacity:.45; }
 input, select { flex:1; }
 input:not([type=checkbox]), select, textarea { background:var(--bg-deep); }
-button.lime:enabled:hover { background:#2546bb; }
+button.lime:enabled:hover { background:#004b3c; }
+.collection { margin-bottom:16px }
+.suggestion { display:flex; justify-content:space-between; align-items:center; text-align:left; width:100%; margin-top:12px; gap:8px; line-height:1.7; background:var(--bg-deep) }
+.suggestion span { color:var(--accent-lime) }
+aside,article, .row { min-width:0 }
+@media(max-width:600px) { .row { flex-wrap:wrap; gap:9px } .row input:not([type=checkbox]), .row select { width:100px } }
 input[type=checkbox] { accent-color:var(--accent-lime); width:16px; height:16px; flex:none; }
 button.lime { background:var(--accent-lime); border-color:var(--accent-lime); color:var(--text-inverse); font-weight:bold; }
 textarea { resize:vertical; width:100%; margin:18px 0 8px; font-size:14px; line-height:1.65; padding:16px; }

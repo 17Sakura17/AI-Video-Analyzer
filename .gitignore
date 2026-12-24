@@ -71,3 +71,7 @@ secrets/
 *.wav
 *.m4a
 *.part
+
+# Original, bundled examples for the offline workspace
+!client/public/lessons/monthly.mp4
+!client/public/lessons/once.mp4

@@ -104,21 +104,32 @@ test('快捷模板作为可编辑的普通目标提交，不隐式触发联网�
   assert.equal(submitted.length, presets.length)
 })
 
-test('金融科普演示的原文、证据、追问与期末市值假设一致', async () => {
+test('离线示例的检索分来源、定位片段，追问不污染正式会话', async () => {
+  globalThis.fetch = () => { throw Error('演示应只用本地数据') }
   const demo = useAnalysisWorkspace({ demoMode: true })
   await demo.openAgent(DEMO_ITEM)
   demo.showDemoResult()
   const state = demo.sidebar.value
-  assert.match(state.title, /指数基金定投/)
-  state.evidenceQuery = '期末市值'
+  assert.equal(state.playbackUrl, '/lessons/monthly.mp4')
+  assert.match(state.content, /00:48/)
+  for (const [query, source, start] of [['累计投入', 'ASR', 24000], ['期末市值', 'OCR', 36000], ['保证', 'COMMENT', null]]) {
+    state.evidenceQuery = query
+    state.evidenceSources = [source]
+    await demo.searchEvidence()
+    assert.equal(state.evidenceResults[0].startMs, start)
+    assert.ok(state.evidenceResults.every(hit => hit.source === source))
+  }
+  state.evidenceQuery = '无此证据'
   await demo.searchEvidence()
-  const [hit] = state.evidenceResults
-  assert.ok(DEMO_ITEM.transcriptText.includes(hit.transcript))
-  assert.equal(hit.startMs, (8 * 60 + 42) * 1000)
-  assert.ok(state.content.includes('[08:42] ' + hit.snippet))
-  state.followUp = '15 万元是确定的吗？'
-  await demo.submitFollowUp()
-  assert.match(state.content.split('## 追问').at(-1), /假设期末市值为 15 万元/)
+  assert.equal(state.evidenceResults.length, 0)
+  assert.match(state.evidenceError, /未找到/)
+  for (const [question, expected] of [['本金怎么算？', /00:24/], ['15 万有保证吗？', /00:36/], ['今天的天气', /超出了/]]) {
+    state.followUp = question
+    await demo.submitFollowUp()
+    assert.match(state.content.split('## 追问').at(-1), expected)
+  }
+  demo.closeSidebar()
+  assert.equal(localStorage.getItem('ai-video-analyzer:goal:1001'), null)
 })
 
 test('late history cannot replace a new submission and old metadata is cleared', async () => {
