@@ -1,0 +1,114 @@
+{
+  "answer" : {
+    "strategy" : "STUFF",
+    "dimensions" : [ ],
+    "sections" : [ {
+      "heading" : "银幕调整的意图",
+      "text" : "从现有证据看，视频1中与银幕相关的直接信息主要来自观众反馈，而不是旁白说明。视频1中有观众提到自己坐在最后一排，字幕仍然被挡住，这说明观影位置造成的遮挡问题在实际体验中并未完全消除。就“想解决什么”而言，现有证据只能推断调整的目标与让后排观众也能看清字幕有关，但旁白中并未出现对调整目的、方案或范围的明确说明，因此不能确认调整的具体技术原因和覆盖程度。",
+      "refs" : [ "V1E2" ]
+    }, {
+      "heading" : "实际反馈与现场秩序",
+      "text" : "评论层面的反馈指向的仍是“最后一排字幕被挡”这一未解决问题，属于个别观众的具体体验，不能据此推断所有观众都遇到同样情况，也不能证明调整整体失败。视频1的旁白内容集中在映后交流的现场安排上：观众提问需举手且每人限一次，散场需从两侧门离开、不要堵在中间。这些属于主办方的秩序要求，与银幕调整本身没有直接关联，也没有提供调整后效果的说明。",
+      "refs" : [ "V1E2", "V1E4", "V1E5" ]
+    }, {
+      "heading" : "观众的其他期待",
+      "text" : "除字幕遮挡外，视频1评论中还有观众希望增加导演签名环节，以及询问花絮能否再长一点。这些是观众对活动内容和视频内容的期望，代表样本观点，而非客观事实或全体观众的意见。综合来看，银幕调整意图与改善后排观看有关，但现有证据中缺乏旁白对调整目标与结果的说明，实际反馈也仅有一条指向后排字幕仍被遮挡，是否普遍有效仍不确定。",
+      "refs" : [ "V1E1", "V1E2", "V1E3" ]
+    } ],
+    "evidence" : [ {
+      "ref" : "V1E1",
+      "video" : "视频1",
+      "name" : "独立电影放映手记",
+      "original" : {
+        "evidenceId" : "e9342164-d497-3313-b5eb-9cc0400b9ff7",
+        "mediaId" : 4,
+        "sourceType" : "COMMENT",
+        "sourceId" : "C4",
+        "content" : "希望增加导演签名环节。",
+        "startMs" : null,
+        "endMs" : null,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.3015236691123446
+    }, {
+      "ref" : "V1E2",
+      "video" : "视频1",
+      "name" : "独立电影放映手记",
+      "original" : {
+        "evidenceId" : "bfa98936-07f8-3dea-912d-7d67ef98844a",
+        "mediaId" : 4,
+        "sourceType" : "COMMENT",
+        "sourceId" : "C3",
+        "content" : "我坐最后一排，字幕还是被挡住了。",
+        "startMs" : null,
+        "endMs" : null,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.29741419813697767
+    }, {
+      "ref" : "V1E3",
+      "video" : "视频1",
+      "name" : "独立电影放映手记",
+      "original" : {
+        "evidenceId" : "dc65300a-48c7-32a0-b3f0-ce274c836230",
+        "mediaId" : 4,
+        "sourceType" : "COMMENT",
+        "sourceId" : "C2",
+        "content" : "花絮能再长一点吗？",
+        "startMs" : null,
+        "endMs" : null,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.2761841655542174
+    }, {
+      "ref" : "V1E4",
+      "video" : "视频1",
+      "name" : "独立电影放映手记",
+      "original" : {
+        "evidenceId" : "4-ASR-660000-720000",
+        "mediaId" : 4,
+        "sourceType" : "ASR",
+        "sourceId" : "660000-720000",
+        "content" : "观众提问请举手，每人限一次。",
+        "startMs" : 660000,
+        "endMs" : 720000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.08351919285764507
+    }, {
+      "ref" : "V1E5",
+      "video" : "视频1",
+      "name" : "独立电影放映手记",
+      "original" : {
+        "evidenceId" : "4-ASR-720000-780000",
+        "mediaId" : 4,
+        "sourceType" : "ASR",
+        "sourceId" : "720000-780000",
+        "content" : "散场从两侧门离开，别堵在中间。",
+        "startMs" : 720000,
+        "endMs" : 780000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.08351919285764507
+    } ],
+    "notes" : [ ],
+    "calls" : 1,
+    "reservedTokens" : 2552
+  },
+  "error" : "",
+  "calls" : 1,
+  "responseMs" : 2521,
+  "mapMs" : [ ],
+  "parallelMs" : 0,
+  "extracted" : [ ]
+}

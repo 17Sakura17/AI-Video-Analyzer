@@ -1,0 +1,114 @@
+{
+  "answer" : {
+    "strategy" : "STUFF",
+    "dimensions" : [ ],
+    "sections" : [ {
+      "heading" : "现有证据能确认什么",
+      "text" : "现有证据里没有出现番茄株距的具体数字，也没有出现固定幼苗的操作画面或旁白。视频1提供的场地信息是S区面积18平方米，南墙下午有四小时阳光；翻土时捡出碎砖，深度约一掌。这些只能说明该场地的面积、日照时段和土层状况，不能据此反推出番茄应当间隔多远，也不能说明幼苗用什么方式固定。",
+      "refs" : [ "V1E1", "V1E2", "V1E5" ]
+    }, {
+      "heading" : "视频1中的相关准备工作",
+      "text" : "视频1还提到两项与种植准备有关的内容：堆肥要混入干树叶并盖好盖子；雨水收集桶放在落水管下，加滤网拦树叶。这两条属于作者给出的操作做法，可作为场地管理的背景信息，但与番茄株距和幼苗固定方式没有直接对应关系。",
+      "refs" : [ "V1E3", "V1E4" ]
+    }, {
+      "heading" : "结论与不确定性",
+      "text" : "综合来看，当前证据无法回答“番茄间隔多远、怎么固定幼苗”这两个具体问题。可以确认的只有场地为S区18平方米、南墙下午四小时阳光、翻土深度约一掌，以及堆肥和雨水收集的做法。若需要准确株距和固定方法，需要补充视频1中可能未被转写到的画面或旁白，或引入其他来源；在此之前不应给出具体数字或固定方式。",
+      "refs" : [ "V1E1", "V1E2", "V1E3", "V1E4", "V1E5" ]
+    } ],
+    "evidence" : [ {
+      "ref" : "V1E1",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "3-ASR-0-60000",
+        "mediaId" : 3,
+        "sourceType" : "ASR",
+        "sourceId" : "0-60000",
+        "content" : "我们先看看日照，南墙下午有四小时阳光。",
+        "startMs" : 0,
+        "endMs" : 60000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.13540953272673295
+    }, {
+      "ref" : "V1E2",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "3-ASR-60000-120000",
+        "mediaId" : 3,
+        "sourceType" : "ASR",
+        "sourceId" : "60000-120000",
+        "content" : "翻土时捡出碎砖，深度约一掌。",
+        "startMs" : 60000,
+        "endMs" : 120000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.13540953272673295
+    }, {
+      "ref" : "V1E3",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "3-ASR-120000-180000",
+        "mediaId" : 3,
+        "sourceType" : "ASR",
+        "sourceId" : "120000-180000",
+        "content" : "堆肥要混入干树叶，盖好盖子。",
+        "startMs" : 120000,
+        "endMs" : 180000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.13540953272673295
+    }, {
+      "ref" : "V1E4",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "3-ASR-180000-240000",
+        "mediaId" : 3,
+        "sourceType" : "ASR",
+        "sourceId" : "180000-240000",
+        "content" : "雨水收集桶放在落水管下，加滤网拦树叶。",
+        "startMs" : 180000,
+        "endMs" : 240000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.13540953272673295
+    }, {
+      "ref" : "V1E5",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "3-OCR-0-60000",
+        "mediaId" : 3,
+        "sourceType" : "OCR",
+        "sourceId" : "0-60000",
+        "content" : "场地 S区面积18平方米",
+        "startMs" : 0,
+        "endMs" : 60000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.1286390560903963
+    } ],
+    "notes" : [ ],
+    "calls" : 1,
+    "reservedTokens" : 2556
+  },
+  "error" : "",
+  "calls" : 1,
+  "responseMs" : 2288,
+  "mapMs" : [ ],
+  "parallelMs" : 0,
+  "extracted" : [ ]
+}

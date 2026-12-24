@@ -1,0 +1,42 @@
+{
+  "answer" : {
+    "strategy" : "STUFF",
+    "dimensions" : [ ],
+    "sections" : [ {
+      "heading" : "领票渠道与配额",
+      "text" : "根据该视频简介中的说明，本次放映的票务安排为：线上领票，属于公益场次，每人限领两张。",
+      "refs" : [ "V1E1" ]
+    }, {
+      "heading" : "余票处理",
+      "text" : "简介还提到，如果线上领票后仍有剩余，余票会在开场前十五分钟在现场发放，可作为未领到票时的补充渠道。",
+      "refs" : [ "V1E1" ]
+    } ],
+    "evidence" : [ {
+      "ref" : "V1E1",
+      "video" : "视频1",
+      "name" : "独立电影放映手记",
+      "original" : {
+        "evidenceId" : "466087b2-5f6f-3835-89c6-66a5a8c6490a",
+        "mediaId" : 4,
+        "sourceType" : "DESCRIPTION",
+        "sourceId" : "D",
+        "content" : "放映为公益场，线上领票，每人限领两张。余票在开场前十五分钟现场发放。",
+        "startMs" : null,
+        "endMs" : null,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.3839456755438221
+    } ],
+    "notes" : [ ],
+    "calls" : 1,
+    "reservedTokens" : 2454
+  },
+  "error" : "",
+  "calls" : 1,
+  "responseMs" : 5,
+  "mapMs" : [ ],
+  "parallelMs" : 0,
+  "extracted" : [ ]
+}

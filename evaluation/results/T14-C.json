@@ -1,0 +1,106 @@
+{
+  "answer" : {
+    "strategy" : "STUFF",
+    "dimensions" : [ ],
+    "sections" : [ {
+      "heading" : "备用放映设备的输入接口",
+      "text" : "根据视频1画面中的文字信息，备用输入指向的是 HDMI2 接口。画面同时标注了字幕格式为 SRT、编码为 UTF-8、测试图编号为 G17、银幕比例为 2.39比1，以及中置声道为 -3dB。这些信息与备用输入 HDMI2 一同出现在画面中，属于对放映设备参数的标注。就当前证据而言，备用放映设备的输入接口应理解为 HDMI2。除该标注外，证据未提供其他接口名称或更多连接细节，因此无法判断是否存在其他备用输入或该接口的具体用途。",
+      "refs" : [ "V1E5", "V1E1", "V1E2", "V1E3", "V1E4" ]
+    } ],
+    "evidence" : [ {
+      "ref" : "V1E1",
+      "video" : "视频1",
+      "name" : "独立电影放映手记",
+      "original" : {
+        "evidenceId" : "4-OCR-240000-300000",
+        "mediaId" : 4,
+        "sourceType" : "OCR",
+        "sourceId" : "240000-300000",
+        "content" : "字幕格式 SRT 编码 UTF-8",
+        "startMs" : 240000,
+        "endMs" : 300000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.08693292819984652
+    }, {
+      "ref" : "V1E2",
+      "video" : "视频1",
+      "name" : "独立电影放映手记",
+      "original" : {
+        "evidenceId" : "4-OCR-300000-360000",
+        "mediaId" : 4,
+        "sourceType" : "OCR",
+        "sourceId" : "300000-360000",
+        "content" : "测试图编号 G17",
+        "startMs" : 300000,
+        "endMs" : 360000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.08693292819984652
+    }, {
+      "ref" : "V1E3",
+      "video" : "视频1",
+      "name" : "独立电影放映手记",
+      "original" : {
+        "evidenceId" : "4-OCR-360000-420000",
+        "mediaId" : 4,
+        "sourceType" : "OCR",
+        "sourceId" : "360000-420000",
+        "content" : "银幕比例 2.39比1",
+        "startMs" : 360000,
+        "endMs" : 420000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.08693292819984652
+    }, {
+      "ref" : "V1E4",
+      "video" : "视频1",
+      "name" : "独立电影放映手记",
+      "original" : {
+        "evidenceId" : "4-OCR-420000-480000",
+        "mediaId" : 4,
+        "sourceType" : "OCR",
+        "sourceId" : "420000-480000",
+        "content" : "中置声道 -3dB",
+        "startMs" : 420000,
+        "endMs" : 480000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.08693292819984652
+    }, {
+      "ref" : "V1E5",
+      "video" : "视频1",
+      "name" : "独立电影放映手记",
+      "original" : {
+        "evidenceId" : "4-OCR-480000-540000",
+        "mediaId" : 4,
+        "sourceType" : "OCR",
+        "sourceId" : "480000-540000",
+        "content" : "备用输入 HDMI2",
+        "startMs" : 480000,
+        "endMs" : 540000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.08693292819984652
+    } ],
+    "notes" : [ ],
+    "calls" : 1,
+    "reservedTokens" : 2509
+  },
+  "error" : "",
+  "calls" : 1,
+  "responseMs" : 1248,
+  "mapMs" : [ ],
+  "parallelMs" : 0,
+  "extracted" : [ ]
+}

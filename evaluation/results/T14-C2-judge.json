@@ -1,0 +1,9 @@
+{
+  "scores" : [ 5, 5, 5, 5 ],
+  "reason" : "回答正确指出备用放映设备的输入接口为HDMI2，与标准答案一致；紧扣问题，无冗余；完整给出设备与接口信息；结论引用V1E1，该OCR证据明确显示“备用输入 HDMI2”，引用充分支持结论。",
+  "covered" : [ ],
+  "attributed" : 0,
+  "claims" : 0,
+  "common" : false,
+  "conflict" : false
+}

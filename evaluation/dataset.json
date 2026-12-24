@@ -1,0 +1,1114 @@
+[
+  {
+    "id": "D01",
+    "video": "1",
+    "text": "参加活动要从哪里进，拿到什么？",
+    "answer": "东门进入，领取蓝色手环",
+    "gold": [
+      "A0"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "1-ASR-0-60000",
+        "mediaId": 1,
+        "sourceType": "ASR",
+        "sourceId": "0-60000",
+        "content": "报到请走东门，领取蓝色手环。",
+        "startMs": 0,
+        "endMs": 60000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "D02",
+    "video": "1",
+    "text": "如果下雨晚上的课程怎么安排？",
+    "answer": "改在展厅看录像",
+    "gold": [
+      "A3"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "1-ASR-180000-240000",
+        "mediaId": 1,
+        "sourceType": "ASR",
+        "sourceId": "180000-240000",
+        "content": "晚上的户外课遇雨就改在展厅看录像。",
+        "startMs": 180000,
+        "endMs": 240000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "D03",
+    "video": "1",
+    "text": "字幕里揉面要加什么，搅拌到什么状态？",
+    "answer": "加黄油，形成薄膜",
+    "gold": [
+      "O6"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "1-OCR-360000-420000",
+        "mediaId": 1,
+        "sourceType": "OCR",
+        "sourceId": "360000-420000",
+        "content": "揉面时加入黄油，继续搅拌至形成薄膜",
+        "startMs": 360000,
+        "endMs": 420000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "D04",
+    "video": "1",
+    "text": "屏幕上的首次发酵终点是什么？",
+    "answer": "面团达到两倍大",
+    "gold": [
+      "O7"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "1-OCR-420000-480000",
+        "mediaId": 1,
+        "sourceType": "OCR",
+        "sourceId": "420000-480000",
+        "content": "面团第一次发酵至两倍大，再分割整形",
+        "startMs": 420000,
+        "endMs": 480000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "D05",
+    "video": "1",
+    "text": "观测笔记需要哪些信息，交去哪里？",
+    "answer": "天气与日期，交回值班室",
+    "gold": [
+      "A12"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "1-ASR-720000-780000",
+        "mediaId": 1,
+        "sourceType": "ASR",
+        "sourceId": "720000-780000",
+        "content": "观测笔记要写清天气和日期，最后交回值班室。",
+        "startMs": 720000,
+        "endMs": 780000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "D06",
+    "video": "1",
+    "text": "简介说材料包有多少份，报名何时结束？",
+    "answer": "限前三十名，周三中午截止",
+    "gold": [
+      "D"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "c8e4c68c-6d17-359e-9c03-3549b1c783c7",
+        "mediaId": 1,
+        "sourceType": "DESCRIPTION",
+        "sourceId": "D",
+        "content": "活动不收费，材料包限前三十名。报名截止周三中午。",
+        "startMs": null,
+        "endMs": null,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "D07",
+    "video": "1",
+    "text": "哪条留言提出购置厨房设备？",
+    "answer": "增购两台电子秤",
+    "gold": [
+      "C3"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "13c8815a-c8d0-331c-b215-73ab1469bd99",
+        "mediaId": 1,
+        "sourceType": "COMMENT",
+        "sourceId": "C3",
+        "content": "厨房的秤太少，希望再买两台电子秤。",
+        "startMs": null,
+        "endMs": null,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "D08",
+    "video": "1",
+    "text": "观众对屋顶活动有什么改善建议？",
+    "answer": "多放两把椅子",
+    "gold": [
+      "C2"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "7479be6e-c1ed-37eb-9a55-5d28d300cf76",
+        "mediaId": 1,
+        "sourceType": "COMMENT",
+        "sourceId": "C2",
+        "content": "我建议屋顶多放两把椅子，站着累。",
+        "startMs": null,
+        "endMs": null,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "D09",
+    "video": "1",
+    "text": "对照旁白和画面，观测时怎样切换倍率，要辨认什么表面结构？",
+    "answer": "先低倍后高倍，辨认木星云带",
+    "gold": [
+      "A11",
+      "O11"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "1-ASR-660000-720000",
+        "mediaId": 1,
+        "sourceType": "ASR",
+        "sourceId": "660000-720000",
+        "content": "先用低倍镜找到目标再换高倍镜。",
+        "startMs": 660000,
+        "endMs": 720000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      },
+      {
+        "evidenceId": "1-OCR-660000-720000",
+        "mediaId": 1,
+        "sourceType": "OCR",
+        "sourceId": "660000-720000",
+        "content": "望远镜对准木星，辨认木星表面的云带",
+        "startMs": 660000,
+        "endMs": 720000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "D10",
+    "video": "1",
+    "text": "结合画面和口播，面包出炉后怎样处理，切多厚？",
+    "answer": "放凉切片，约两厘米",
+    "gold": [
+      "O9",
+      "A9"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "1-OCR-540000-600000",
+        "mediaId": 1,
+        "sourceType": "OCR",
+        "sourceId": "540000-600000",
+        "content": "烤箱预热后烘烤面包，出炉放凉切片",
+        "startMs": 540000,
+        "endMs": 600000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      },
+      {
+        "evidenceId": "1-ASR-540000-600000",
+        "mediaId": 1,
+        "sourceType": "ASR",
+        "sourceId": "540000-600000",
+        "content": "切片厚度大约两厘米，留一份给同伴。",
+        "startMs": 540000,
+        "endMs": 600000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "D11",
+    "video": "2",
+    "text": "采访要获得什么形式的许可？",
+    "answer": "事前签纸质同意书",
+    "gold": [
+      "A3"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "2-ASR-180000-240000",
+        "mediaId": 2,
+        "sourceType": "ASR",
+        "sourceId": "180000-240000",
+        "content": "访谈前请对方签纸质同意书。",
+        "startMs": 180000,
+        "endMs": 240000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "D12",
+    "video": "2",
+    "text": "原始录音可以直接剪吗？后期用哪个版本？",
+    "answer": "原件只读，用另存副本",
+    "gold": [
+      "A6"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "2-ASR-360000-420000",
+        "mediaId": 2,
+        "sourceType": "ASR",
+        "sourceId": "360000-420000",
+        "content": "原始录音只读，另存副本剪辑。",
+        "startMs": 360000,
+        "endMs": 420000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "D13",
+    "video": "2",
+    "text": "档案如何防止损坏丢失，多久检查一次？",
+    "answer": "馆内和学校两地备份，每季度检查校验和，损坏从备份恢复",
+    "gold": [
+      "A11",
+      "A13"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "2-ASR-660000-720000",
+        "mediaId": 2,
+        "sourceType": "ASR",
+        "sourceId": "660000-720000",
+        "content": "备份分两地，一份在馆内一份在学校。",
+        "startMs": 660000,
+        "endMs": 720000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      },
+      {
+        "evidenceId": "2-ASR-780000-840000",
+        "mediaId": 2,
+        "sourceType": "ASR",
+        "sourceId": "780000-840000",
+        "content": "每季度检查校验和，损坏文件从备份恢复。",
+        "startMs": 780000,
+        "endMs": 840000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "D14",
+    "video": "2",
+    "text": "屏幕显示的音频工作格式与采样率是多少？",
+    "answer": "WAV，48kHz",
+    "gold": [
+      "O6"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "2-OCR-360000-420000",
+        "mediaId": 2,
+        "sourceType": "OCR",
+        "sourceId": "360000-420000",
+        "content": "工作格式 WAV 48kHz",
+        "startMs": 360000,
+        "endMs": 420000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "D15",
+    "video": "2",
+    "text": "字幕标注片头淡入多长？",
+    "answer": "500毫秒",
+    "gold": [
+      "O9"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "2-OCR-540000-600000",
+        "mediaId": 2,
+        "sourceType": "OCR",
+        "sourceId": "540000-600000",
+        "content": "开场淡入 500ms",
+        "startMs": 540000,
+        "endMs": 600000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "D16",
+    "video": "2",
+    "text": "简介里下载页有哪些附件？",
+    "answer": "采访提纲和空白授权表",
+    "gold": [
+      "D"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "6cae8c12-6e98-33bd-ab19-a8b7678b0010",
+        "mediaId": 2,
+        "sourceType": "DESCRIPTION",
+        "sourceId": "D",
+        "content": "下载页附采访提纲和空白授权表，周五开放。",
+        "startMs": null,
+        "endMs": null,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "D17",
+    "video": "2",
+    "text": "评论对人声处理有什么不满？",
+    "answer": "降噪太重，人声发闷",
+    "gold": [
+      "C1"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "d9e92499-f3a4-35b7-8bf1-e2c9b8cde5f4",
+        "mediaId": 2,
+        "sourceType": "COMMENT",
+        "sourceId": "C1",
+        "content": "降噪太重，人声听着发闷。",
+        "startMs": null,
+        "endMs": null,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "D18",
+    "video": "2",
+    "text": "观众希望补录哪两种环境声音？",
+    "answer": "早市叫卖、石桥流水",
+    "gold": [
+      "C2",
+      "C4"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "191e9611-7168-37f8-97f4-13794d3c9118",
+        "mediaId": 2,
+        "sourceType": "COMMENT",
+        "sourceId": "C2",
+        "content": "请多录一些早市叫卖声。",
+        "startMs": null,
+        "endMs": null,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      },
+      {
+        "evidenceId": "ce081ceb-f772-3f9e-91d3-62f87fef2f04",
+        "mediaId": 2,
+        "sourceType": "COMMENT",
+        "sourceId": "C4",
+        "content": "我更想听石桥下的流水。",
+        "startMs": null,
+        "endMs": null,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "D19",
+    "video": "2",
+    "text": "对比口播和评论，原片怎么检查降噪效果，听众感受如何？",
+    "answer": "与原录音轮流听，听众认为人声发闷",
+    "gold": [
+      "A7",
+      "C1"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "2-ASR-420000-480000",
+        "mediaId": 2,
+        "sourceType": "ASR",
+        "sourceId": "420000-480000",
+        "content": "降噪先取样，处理后和原录音轮流听。",
+        "startMs": 420000,
+        "endMs": 480000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      },
+      {
+        "evidenceId": "d9e92499-f3a4-35b7-8bf1-e2c9b8cde5f4",
+        "mediaId": 2,
+        "sourceType": "COMMENT",
+        "sourceId": "C1",
+        "content": "降噪太重，人声听着发闷。",
+        "startMs": null,
+        "endMs": null,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "D20",
+    "video": "2",
+    "text": "结合屏幕和旁白，怎样组织文件夹，日期用什么格式？",
+    "answer": "按日期再按地点，YYYYMMDD",
+    "gold": [
+      "A5",
+      "O5"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "2-ASR-300000-360000",
+        "mediaId": 2,
+        "sourceType": "ASR",
+        "sourceId": "300000-360000",
+        "content": "回到机房先按日期建目录，再按地点分层。",
+        "startMs": 300000,
+        "endMs": 360000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      },
+      {
+        "evidenceId": "2-OCR-300000-360000",
+        "mediaId": 2,
+        "sourceType": "OCR",
+        "sourceId": "300000-360000",
+        "content": "目录模板 YYYYMMDD",
+        "startMs": 300000,
+        "endMs": 360000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "T01",
+    "video": "3",
+    "text": "收集雨水时怎么防止杂物进去？",
+    "answer": "在桶上加滤网拦树叶",
+    "gold": [
+      "A3"
+    ],
+    "agent": "agent",
+    "evidence": [
+      {
+        "evidenceId": "3-ASR-180000-240000",
+        "mediaId": 3,
+        "sourceType": "ASR",
+        "sourceId": "180000-240000",
+        "content": "雨水收集桶放在落水管下，加滤网拦树叶。",
+        "startMs": 180000,
+        "endMs": 240000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "T02",
+    "video": "3",
+    "text": "如何判断今天需不需要给植物补水？",
+    "answer": "手指探土，干了才浇",
+    "gold": [
+      "A7"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "3-ASR-420000-480000",
+        "mediaId": 3,
+        "sourceType": "ASR",
+        "sourceId": "420000-480000",
+        "content": "浇水看土再决定，手指探下去干了才浇。",
+        "startMs": 420000,
+        "endMs": 480000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "T03",
+    "video": "3",
+    "text": "屏幕上堆肥的两种材料比例是多少？",
+    "answer": "干叶与菜皮为2比1",
+    "gold": [
+      "O2"
+    ],
+    "agent": "agent",
+    "evidence": [
+      {
+        "evidenceId": "3-OCR-120000-180000",
+        "mediaId": 3,
+        "sourceType": "OCR",
+        "sourceId": "120000-180000",
+        "content": "配比 干叶2份 菜皮1份",
+        "startMs": 120000,
+        "endMs": 180000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "T04",
+    "video": "3",
+    "text": "画面中的蔬菜采收重量是多少？",
+    "answer": "3.2公斤",
+    "gold": [
+      "O9"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "3-OCR-540000-600000",
+        "mediaId": 3,
+        "sourceType": "OCR",
+        "sourceId": "540000-600000",
+        "content": "采收登记 3.2公斤",
+        "startMs": 540000,
+        "endMs": 600000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "T05",
+    "video": "3",
+    "text": "根据简介，参观日和预约渠道是什么？",
+    "answer": "每月第二个周六，通过服务站预约",
+    "gold": [
+      "D"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "ac463023-06f3-319c-88d7-ad9879fdcd6d",
+        "mediaId": 3,
+        "sourceType": "DESCRIPTION",
+        "sourceId": "D",
+        "content": "花园由街坊共同维护，每月第二个周六接待参观。预约通过服务站办理。",
+        "startMs": null,
+        "endMs": null,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "T06",
+    "video": "3",
+    "text": "评论中如何缓解换种子时的拥挤？",
+    "answer": "分时入场",
+    "gold": [
+      "C4"
+    ],
+    "agent": "agent",
+    "evidence": [
+      {
+        "evidenceId": "465caa3b-2677-3443-ba1b-32470c4b73f2",
+        "mediaId": 3,
+        "sourceType": "COMMENT",
+        "sourceId": "C4",
+        "content": "交换会太挤了，建议分时入场。",
+        "startMs": null,
+        "endMs": null,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "T07",
+    "video": "3",
+    "text": "哪些观众建议改造雨水收集和灌溉设施？",
+    "answer": "雨桶加刻度，滴灌管沿墙走",
+    "gold": [
+      "C1",
+      "C5"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "fb4578a1-4c2a-3e22-9cc5-8b3bc699a45a",
+        "mediaId": 3,
+        "sourceType": "COMMENT",
+        "sourceId": "C1",
+        "content": "雨桶最好加刻度，看水位方便。",
+        "startMs": null,
+        "endMs": null,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      },
+      {
+        "evidenceId": "cabf30aa-b21a-36ea-b1d4-c735aa08f55b",
+        "mediaId": 3,
+        "sourceType": "COMMENT",
+        "sourceId": "C5",
+        "content": "滴灌管线能否沿墙走？",
+        "startMs": null,
+        "endMs": null,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "T08",
+    "video": "3",
+    "text": "对比视频内容和评论，向日葵种哪边，双方理由是什么？",
+    "answer": "视频靠北以免遮挡矮苗，评论认为南边更好看",
+    "gold": [
+      "A8",
+      "C3"
+    ],
+    "agent": "agent",
+    "evidence": [
+      {
+        "evidenceId": "3-ASR-480000-540000",
+        "mediaId": 3,
+        "sourceType": "ASR",
+        "sourceId": "480000-540000",
+        "content": "向日葵靠北边种，不挡住矮苗。",
+        "startMs": 480000,
+        "endMs": 540000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      },
+      {
+        "evidenceId": "f9aea822-1a2c-3167-98db-7c69ce41ccda",
+        "mediaId": 3,
+        "sourceType": "COMMENT",
+        "sourceId": "C3",
+        "content": "我觉得向日葵种在南边更好看。",
+        "startMs": null,
+        "endMs": null,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "T09",
+    "video": "3",
+    "text": "结合画面和旁白，番茄间隔多远，怎么固定幼苗？",
+    "answer": "45厘米，用竹竿和留松的绑带",
+    "gold": [
+      "O5",
+      "A5"
+    ],
+    "agent": "agent",
+    "evidence": [
+      {
+        "evidenceId": "3-OCR-300000-360000",
+        "mediaId": 3,
+        "sourceType": "OCR",
+        "sourceId": "300000-360000",
+        "content": "番茄株距 45厘米",
+        "startMs": 300000,
+        "endMs": 360000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      },
+      {
+        "evidenceId": "3-ASR-300000-360000",
+        "mediaId": 3,
+        "sourceType": "ASR",
+        "sourceId": "300000-360000",
+        "content": "番茄苗移栽后插竹竿支撑，绑带留松。",
+        "startMs": 300000,
+        "endMs": 360000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "T10",
+    "video": "3",
+    "text": "对照简介和观众留言，参观时间有什么分歧？",
+    "answer": "每月第二个周六开放，有人周六上班想改周日",
+    "gold": [
+      "D",
+      "C6"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "ac463023-06f3-319c-88d7-ad9879fdcd6d",
+        "mediaId": 3,
+        "sourceType": "DESCRIPTION",
+        "sourceId": "D",
+        "content": "花园由街坊共同维护，每月第二个周六接待参观。预约通过服务站办理。",
+        "startMs": null,
+        "endMs": null,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      },
+      {
+        "evidenceId": "812f4b31-a076-31f1-a313-e46de3e4ce6c",
+        "mediaId": 3,
+        "sourceType": "COMMENT",
+        "sourceId": "C6",
+        "content": "建议参观改到周日，周六要上班。",
+        "startMs": null,
+        "endMs": null,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "T11",
+    "video": "4",
+    "text": "入围评选有平票时谁来决定？",
+    "answer": "复选同分由学生代表投票",
+    "gold": [
+      "A3"
+    ],
+    "agent": "agent",
+    "evidence": [
+      {
+        "evidenceId": "4-ASR-180000-240000",
+        "mediaId": 4,
+        "sourceType": "ASR",
+        "sourceId": "180000-240000",
+        "content": "复选遇到同分，交给学生代表投票。",
+        "startMs": 180000,
+        "endMs": 240000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "T12",
+    "video": "4",
+    "text": "片子送达有何时间要求，还要附上什么？",
+    "answer": "提前一周寄到，另附字幕文件",
+    "gold": [
+      "A4"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "4-ASR-240000-300000",
+        "mediaId": 4,
+        "sourceType": "ASR",
+        "sourceId": "240000-300000",
+        "content": "拷贝要提前一周寄到，另附字幕文件。",
+        "startMs": 240000,
+        "endMs": 300000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "T13",
+    "video": "4",
+    "text": "影片筛选的两轮分别由谁参与？",
+    "answer": "初选五名志愿者，复选同分由学生代表投票",
+    "gold": [
+      "A2",
+      "A3"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "4-ASR-120000-180000",
+        "mediaId": 4,
+        "sourceType": "ASR",
+        "sourceId": "120000-180000",
+        "content": "初选由五名志愿者各自打分。",
+        "startMs": 120000,
+        "endMs": 180000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      },
+      {
+        "evidenceId": "4-ASR-180000-240000",
+        "mediaId": 4,
+        "sourceType": "ASR",
+        "sourceId": "180000-240000",
+        "content": "复选遇到同分，交给学生代表投票。",
+        "startMs": 180000,
+        "endMs": 240000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "T14",
+    "video": "4",
+    "text": "画面上备用放映设备的输入接口是什么？",
+    "answer": "HDMI2",
+    "gold": [
+      "O8"
+    ],
+    "agent": "agent",
+    "evidence": [
+      {
+        "evidenceId": "4-OCR-480000-540000",
+        "mediaId": 4,
+        "sourceType": "OCR",
+        "sourceId": "480000-540000",
+        "content": "备用输入 HDMI2",
+        "startMs": 480000,
+        "endMs": 540000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "T15",
+    "video": "4",
+    "text": "屏幕列出的评分标准有哪些？",
+    "answer": "叙事、摄影、声音",
+    "gold": [
+      "O2"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "4-OCR-120000-180000",
+        "mediaId": 4,
+        "sourceType": "OCR",
+        "sourceId": "120000-180000",
+        "content": "打分项 叙事 摄影 声音",
+        "startMs": 120000,
+        "endMs": 180000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "T16",
+    "video": "4",
+    "text": "作者简介中领票渠道和每人的配额是多少？",
+    "answer": "线上领票，每人限两张",
+    "gold": [
+      "D"
+    ],
+    "agent": "agent",
+    "evidence": [
+      {
+        "evidenceId": "466087b2-5f6f-3835-89c6-66a5a8c6490a",
+        "mediaId": 4,
+        "sourceType": "DESCRIPTION",
+        "sourceId": "D",
+        "content": "放映为公益场，线上领票，每人限领两张。余票在开场前十五分钟现场发放。",
+        "startMs": null,
+        "endMs": null,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "T17",
+    "video": "4",
+    "text": "观众针对音效给了什么建议？",
+    "answer": "低频太响，建议调小",
+    "gold": [
+      "C5"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "02c0d5d5-8db4-389c-8ca8-c0a365b62118",
+        "mediaId": 4,
+        "sourceType": "COMMENT",
+        "sourceId": "C5",
+        "content": "音响低频太响了，建议调小。",
+        "startMs": null,
+        "endMs": null,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "T18",
+    "video": "4",
+    "text": "对照简介和评论，现场发票时间与观众期望相差多久？",
+    "answer": "开场前15分钟发余票，希望提前半小时，相差15分钟",
+    "gold": [
+      "D",
+      "C7"
+    ],
+    "agent": "agent",
+    "evidence": [
+      {
+        "evidenceId": "466087b2-5f6f-3835-89c6-66a5a8c6490a",
+        "mediaId": 4,
+        "sourceType": "DESCRIPTION",
+        "sourceId": "D",
+        "content": "放映为公益场，线上领票，每人限领两张。余票在开场前十五分钟现场发放。",
+        "startMs": null,
+        "endMs": null,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      },
+      {
+        "evidenceId": "b07078b7-373a-3ba4-aa94-c4c9c4260a91",
+        "mediaId": 4,
+        "sourceType": "COMMENT",
+        "sourceId": "C7",
+        "content": "现场领票排队太久，能否提前半小时发票？",
+        "startMs": null,
+        "endMs": null,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "T19",
+    "video": "4",
+    "text": "结合口播和屏幕，映后谁先讲什么，交流持续多久？",
+    "answer": "导演先讲拍摄缘起，共25分钟",
+    "gold": [
+      "A10",
+      "O11"
+    ],
+    "evidence": [
+      {
+        "evidenceId": "4-ASR-600000-660000",
+        "mediaId": 4,
+        "sourceType": "ASR",
+        "sourceId": "600000-660000",
+        "content": "映后交流由导演先讲拍摄缘起。",
+        "startMs": 600000,
+        "endMs": 660000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      },
+      {
+        "evidenceId": "4-OCR-660000-720000",
+        "mediaId": 4,
+        "sourceType": "OCR",
+        "sourceId": "660000-720000",
+        "content": "交流总时长 25分钟",
+        "startMs": 660000,
+        "endMs": 720000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  },
+  {
+    "id": "T20",
+    "video": "4",
+    "text": "对比旁白和评论，银幕调整想解决什么，实际反馈怎样？",
+    "answer": "下沿抬高十厘米方便后排观看，末排观众反映字幕仍被挡",
+    "gold": [
+      "A6",
+      "C3"
+    ],
+    "agent": "agent",
+    "evidence": [
+      {
+        "evidenceId": "4-ASR-360000-420000",
+        "mediaId": 4,
+        "sourceType": "ASR",
+        "sourceId": "360000-420000",
+        "content": "银幕下沿要再抬高十厘米，让后排看清。",
+        "startMs": 360000,
+        "endMs": 420000,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      },
+      {
+        "evidenceId": "bfa98936-07f8-3dea-912d-7d67ef98844a",
+        "mediaId": 4,
+        "sourceType": "COMMENT",
+        "sourceId": "C3",
+        "content": "我坐最后一排，字幕还是被挡住了。",
+        "startMs": null,
+        "endMs": null,
+        "publishedAtMs": null,
+        "platform": "",
+        "platformVideoId": ""
+      }
+    ]
+  }
+]

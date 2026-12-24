@@ -1,0 +1,38 @@
+{
+  "answer" : {
+    "strategy" : "STUFF",
+    "dimensions" : [ ],
+    "sections" : [ {
+      "heading" : "堆肥材料比例",
+      "text" : "视频1画面中的文字标注给出的堆肥配比为“干叶2份、菜皮1份”，即干叶与菜皮按 2∶1 的比例混合。这是屏幕上的文字信息，仅能说明该视频展示的配比，未涉及操作步骤或效果说明。",
+      "refs" : [ "V1E3" ]
+    } ],
+    "evidence" : [ {
+      "ref" : "V1E3",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "3-OCR-120000-180000",
+        "mediaId" : 3,
+        "sourceType" : "OCR",
+        "sourceId" : "120000-180000",
+        "content" : "配比 干叶2份 菜皮1份",
+        "startMs" : 120000,
+        "endMs" : 180000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.07111786487141608
+    } ],
+    "notes" : [ ],
+    "calls" : 1,
+    "reservedTokens" : 2509
+  },
+  "error" : "",
+  "calls" : 1,
+  "responseMs" : 1421,
+  "mapMs" : [ ],
+  "parallelMs" : 0,
+  "extracted" : [ ]
+}

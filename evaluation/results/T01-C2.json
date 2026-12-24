@@ -1,0 +1,110 @@
+{
+  "answer" : {
+    "strategy" : "STUFF",
+    "dimensions" : [ ],
+    "sections" : [ {
+      "heading" : "防止杂物的具体做法",
+      "text" : "视频1给出的做法是在雨水收集桶的进水处加装滤网，用来拦截树叶等杂物；收集桶本身放在落水管下方承接雨水。视频画面还标出储水量为80L，说明这是用于小规模收集的容器。就用户所问而言，最直接可操作的防杂物措施就是进水口设滤网，并让桶对准落水管，减少雨水之外的杂物进入。",
+      "refs" : [ "V1E1", "V1E2" ]
+    }, {
+      "heading" : "需要留意的信息边界",
+      "text" : "视频1还介绍了日照观察、翻土和堆肥等内容，但这些属于庭院种植的其他环节，与雨水收集防杂物没有直接关系，因此不能据此推断滤网的具体孔径、清理频率或防虫措施。视频1中也没有说明滤网多久清洗一次、是否需要加装盖板来阻挡其他杂物，这些细节目前证据不足，不宜当作已证实的做法。",
+      "refs" : [ "V1E1", "V1E3", "V1E4", "V1E5" ]
+    } ],
+    "evidence" : [ {
+      "ref" : "V1E1",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "3-ASR-180000-240000",
+        "mediaId" : 3,
+        "sourceType" : "ASR",
+        "sourceId" : "180000-240000",
+        "content" : "雨水收集桶放在落水管下，加滤网拦树叶。",
+        "startMs" : 180000,
+        "endMs" : 240000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.21485452564623836
+    }, {
+      "ref" : "V1E2",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "3-OCR-180000-240000",
+        "mediaId" : 3,
+        "sourceType" : "OCR",
+        "sourceId" : "180000-240000",
+        "content" : "储水量 80L",
+        "startMs" : 180000,
+        "endMs" : 240000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.15661179936392644
+    }, {
+      "ref" : "V1E3",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "3-ASR-0-60000",
+        "mediaId" : 3,
+        "sourceType" : "ASR",
+        "sourceId" : "0-60000",
+        "content" : "我们先看看日照，南墙下午有四小时阳光。",
+        "startMs" : 0,
+        "endMs" : 60000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.1356878589795717
+    }, {
+      "ref" : "V1E4",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "3-ASR-60000-120000",
+        "mediaId" : 3,
+        "sourceType" : "ASR",
+        "sourceId" : "60000-120000",
+        "content" : "翻土时捡出碎砖，深度约一掌。",
+        "startMs" : 60000,
+        "endMs" : 120000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.1356878589795717
+    }, {
+      "ref" : "V1E5",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "3-ASR-120000-180000",
+        "mediaId" : 3,
+        "sourceType" : "ASR",
+        "sourceId" : "120000-180000",
+        "content" : "堆肥要混入干树叶，盖好盖子。",
+        "startMs" : 120000,
+        "endMs" : 180000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.1356878589795717
+    } ],
+    "notes" : [ ],
+    "calls" : 1,
+    "reservedTokens" : 2543
+  },
+  "error" : "",
+  "calls" : 1,
+  "responseMs" : 3361,
+  "mapMs" : [ ],
+  "parallelMs" : 0,
+  "extracted" : [ ]
+}

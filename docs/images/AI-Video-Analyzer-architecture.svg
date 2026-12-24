@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="zh-CN" width="2000" height="1620" viewBox="0 0 2000 1620" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif"><title>AI-Video-Analyzer 系统架构图</title><desc>本地工作台与浏览器扩展访问 Spring Boot，视频入库后通过消息队列触发多模态解析、长视频检索、Agent 分析和实时推送。</desc><defs><marker id="m0" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#122945"/></marker><marker id="m1" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#285ac4"/></marker><marker id="m2" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#087c79"/></marker><marker id="m3" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#664bb6"/></marker><marker id="m4" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#a45116"/></marker><marker id="m5" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#526986"/></marker><marker id="m6" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#057667"/></marker></defs>
+<rect x="0" y="0" width="2000" height="1620" rx="0" fill="#f6f9fd" stroke="none" stroke-width="1.8"/>
+<rect x="80" y="43" width="62" height="62" rx="16" fill="#285ac4" stroke="none" stroke-width="1.8"/>
+<path d="M103 60 L124 74 L103 88 L103 60" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"  />
+<text x="164" y="90" fill="#122945" font-weight="700" font-size="47" text-anchor="start">AI-Video-Analyzer</text>
+<text x="665" y="89" fill="#122945" font-weight="700" font-size="41" text-anchor="start">系统架构图</text>
+<text x="1920" y="68" fill="#122945" font-weight="700" font-size="24" text-anchor="end">Windows 11 本地部署</text>
+<text x="1920" y="103" fill="#425977" font-weight="400" font-size="21" text-anchor="end">应用运行在主机，数据服务与消息队列运行在 Docker Desktop</text>
+<rect x="80" y="127" width="1840" height="1.6" rx="0" fill="#d6e0ec" stroke="none" stroke-width="1.8"/>
+<rect x="80" y="155" width="490" height="152" rx="18" fill="#ffffff" stroke="#d6e0ec" stroke-width="1.8"/>
+<rect x="690" y="155" width="620" height="152" rx="18" fill="#122e55" stroke="none" stroke-width="1.8"/>
+<rect x="1430" y="155" width="490" height="152" rx="18" fill="#ffffff" stroke="#d6e0ec" stroke-width="1.8"/>
+<text x="110" y="202" fill="#122945" font-weight="700" font-size="30" text-anchor="start">Web 工作台</text>
+<rect x="424" y="174" width="116" height="34" rx="9" fill="#e9f1ff" stroke="none" stroke-width="1.8"/>
+<text x="482" y="198" fill="#285ac4" font-weight="700" font-size="18" text-anchor="middle">5173</text>
+<text x="110" y="244" fill="#425977" font-weight="400" font-size="22" text-anchor="start">Vue 3  ·  Vite 开发代理</text>
+<text x="110" y="279" fill="#425977" font-weight="400" font-size="22" text-anchor="start">上传与导入、证据回看、追问与反馈</text>
+<text x="1000" y="201" fill="#ffffff" font-weight="700" font-size="31" text-anchor="middle">Spring Boot API     ·     9090</text>
+<text x="1000" y="244" fill="#e6efff" font-weight="400" font-size="22" text-anchor="middle">Java 21   /   Spring Boot 3.5.9   /   Undertow</text>
+<text x="1000" y="279" fill="#e6efff" font-weight="400" font-size="22" text-anchor="middle">Bearer 会话鉴权、资源归属校验与接口路由</text>
+<text x="1460" y="202" fill="#122945" font-weight="700" font-size="30" text-anchor="start">Chrome 侧边栏</text>
+<rect x="1790" y="174" width="100" height="34" rx="9" fill="#f3f7fc" stroke="none" stroke-width="1.8"/>
+<text x="1840" y="198" fill="#526986" font-weight="700" font-size="18" text-anchor="middle">可选</text>
+<text x="1460" y="244" fill="#425977" font-weight="400" font-size="22" text-anchor="start">读取当前视频链接，直连后端</text>
+<text x="1460" y="279" fill="#425977" font-weight="400" font-size="22" text-anchor="start">提交分析、查看进度、跳转原页时间戳</text>
+<path d="M570 236 L685 236" fill="none" stroke="#285ac4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#m1)"/>
+<path d="M1430 236 L1315 236" fill="none" stroke="#285ac4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#m1)"/>
+<text x="630" y="221" fill="#285ac4" font-weight="700" font-size="19" text-anchor="middle">REST</text>
+<text x="1370" y="221" fill="#285ac4" font-weight="700" font-size="19" text-anchor="middle">REST</text>
+<path d="M770 307 L770 340 L280 340 L280 393" fill="none" stroke="#285ac4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#m1)"/>
+<path d="M870 307 L870 393" fill="none" stroke="#285ac4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#m1)"/>
+<text x="305" y="370" fill="#285ac4" font-weight="700" font-size="20" text-anchor="start">/media    上传、导入、播放</text>
+<text x="891" y="362" fill="#285ac4" font-weight="700" font-size="20" text-anchor="start">/analysis/ai    提交目标与模式</text>
+<text x="1920" y="364" fill="#425977" font-weight="400" font-size="20" text-anchor="end">通用   /   学习   /   审查   /   创作     ·     AUTO 可先识别意图</text>
+<rect x="80" y="398" width="400" height="192" rx="18" fill="#ffffff" stroke="#d6e0ec" stroke-width="1.8"/>
+<rect x="104" y="420" width="50" height="40" rx="10" fill="#285ac4" stroke="none" stroke-width="1.8"/>
+<text x="129" y="448" fill="#ffffff" font-weight="700" font-size="22" text-anchor="middle">01</text>
+<text x="170" y="450" fill="#122945" font-weight="700" font-size="28" text-anchor="start">媒体接入</text>
+<text x="105" y="499" fill="#425977" font-weight="400" font-size="21" text-anchor="start">本地文件整传或分片续传</text>
+<text x="105" y="532" fill="#425977" font-weight="400" font-size="21" text-anchor="start">在线链接由 yt-dlp 下载</text>
+<text x="105" y="565" fill="#425977" font-weight="400" font-size="21" text-anchor="start">合并后写入 MinIO，登记媒体 ID</text>
+<rect x="560" y="398" width="400" height="192" rx="18" fill="#ffffff" stroke="#d6e0ec" stroke-width="1.8"/>
+<rect x="584" y="420" width="50" height="40" rx="10" fill="#285ac4" stroke="none" stroke-width="1.8"/>
+<text x="609" y="448" fill="#ffffff" font-weight="700" font-size="22" text-anchor="middle">02</text>
+<text x="650" y="450" fill="#122945" font-weight="700" font-size="28" text-anchor="start">分析调度</text>
+<text x="585" y="499" fill="#425977" font-weight="400" font-size="21" text-anchor="start">查找已完成结果，去重与限流</text>
+<text x="585" y="532" fill="#425977" font-weight="400" font-size="21" text-anchor="start">新任务入队后返回 HTTP 202</text>
+<text x="585" y="565" fill="#425977" font-weight="400" font-size="21" text-anchor="start">AnalysisDispatchService</text>
+<rect x="1040" y="398" width="400" height="192" rx="18" fill="#fff8ee" stroke="#edc092" stroke-width="1.8"/>
+<rect x="1064" y="420" width="50" height="40" rx="10" fill="#a45116" stroke="none" stroke-width="1.8"/>
+<text x="1089" y="448" fill="#ffffff" font-weight="700" font-size="22" text-anchor="middle">03</text>
+<text x="1130" y="450" fill="#122945" font-weight="700" font-size="28" text-anchor="start">RocketMQ</text>
+<text x="1065" y="499" fill="#425977" font-weight="400" font-size="21" text-anchor="start">video-analysis-topic</text>
+<text x="1065" y="532" fill="#425977" font-weight="400" font-size="21" text-anchor="start">NameServer   9876</text>
+<text x="1065" y="565" fill="#425977" font-weight="400" font-size="21" text-anchor="start">Broker   10911  /  10909</text>
+<rect x="1520" y="398" width="400" height="192" rx="18" fill="#ffffff" stroke="#d6e0ec" stroke-width="1.8"/>
+<rect x="1544" y="420" width="50" height="40" rx="10" fill="#285ac4" stroke="none" stroke-width="1.8"/>
+<text x="1569" y="448" fill="#ffffff" font-weight="700" font-size="22" text-anchor="middle">04</text>
+<text x="1610" y="450" fill="#122945" font-weight="700" font-size="28" text-anchor="start">异步消费</text>
+<text x="1545" y="499" fill="#425977" font-weight="400" font-size="21" text-anchor="start">VideoAnalysisConsumer</text>
+<text x="1545" y="532" fill="#425977" font-weight="400" font-size="21" text-anchor="start">Redisson 锁与消费幂等</text>
+<text x="1545" y="565" fill="#425977" font-weight="400" font-size="21" text-anchor="start">检查结果与断点，按需恢复</text>
+<rect x="1327" y="423" width="93" height="34" rx="9" fill="#ffeacb" stroke="none" stroke-width="1.8"/>
+<text x="1373.5" y="447" fill="#a45116" font-weight="700" font-size="17" text-anchor="middle">Docker</text>
+<path d="M480 504 L555 504" fill="none" stroke="#285ac4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#m1)"/>
+<text x="520" y="486" fill="#285ac4" font-weight="700" font-size="18" text-anchor="middle">ID</text>
+<path d="M960 504 L1035 504" fill="none" stroke="#a45116" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#m4)"/>
+<text x="1000" y="486" fill="#a45116" font-weight="700" font-size="18" text-anchor="middle">发送</text>
+<path d="M1440 504 L1515 504" fill="none" stroke="#a45116" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#m4)"/>
+<text x="1480" y="486" fill="#a45116" font-weight="700" font-size="18" text-anchor="middle">投递</text>
+<path d="M1720 590 L1720 665" fill="none" stroke="#285ac4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#m1)"/>
+<text x="1740" y="637" fill="#285ac4" font-weight="700" font-size="20" text-anchor="start">按需构建</text>
+<text x="80" y="644" fill="#122945" font-weight="700" font-size="25" text-anchor="start">分析流程</text>
+<text x="222" y="644" fill="#425977" font-weight="400" font-size="21" text-anchor="start">解析在预算外执行。检索、规划、执行和校验共享 120 秒，最多 2 轮。</text>
+<rect x="80" y="670" width="570" height="400" rx="18" fill="#ffffff" stroke="#d6e0ec" stroke-width="1.8"/>
+<rect x="106" y="695" width="50" height="40" rx="10" fill="#664bb6" stroke="none" stroke-width="1.8"/>
+<text x="131" y="723" fill="#ffffff" font-weight="700" font-size="22" text-anchor="middle">07</text>
+<text x="172" y="725" fill="#122945" font-weight="700" font-size="28" text-anchor="start">Agent 分析与核验</text>
+<rect x="106" y="757" width="518" height="1.6" rx="0" fill="#d6e0ec" stroke="none" stroke-width="1.8"/>
+<rect x="715" y="670" width="570" height="400" rx="18" fill="#ffffff" stroke="#d6e0ec" stroke-width="1.8"/>
+<rect x="741" y="695" width="50" height="40" rx="10" fill="#087c79" stroke="none" stroke-width="1.8"/>
+<text x="766" y="723" fill="#ffffff" font-weight="700" font-size="22" text-anchor="middle">06</text>
+<text x="807" y="725" fill="#122945" font-weight="700" font-size="28" text-anchor="start">长视频检索  /  RAG</text>
+<rect x="741" y="757" width="518" height="1.6" rx="0" fill="#d6e0ec" stroke="none" stroke-width="1.8"/>
+<rect x="1350" y="670" width="570" height="400" rx="18" fill="#ffffff" stroke="#d6e0ec" stroke-width="1.8"/>
+<rect x="1376" y="695" width="50" height="40" rx="10" fill="#285ac4" stroke="none" stroke-width="1.8"/>
+<text x="1401" y="723" fill="#ffffff" font-weight="700" font-size="22" text-anchor="middle">05</text>
+<text x="1442" y="725" fill="#122945" font-weight="700" font-size="28" text-anchor="start">多模态解析</text>
+<rect x="1376" y="757" width="518" height="1.6" rx="0" fill="#d6e0ec" stroke="none" stroke-width="1.8"/>
+<rect x="1742" y="698" width="150" height="34" rx="9" fill="#e9f1ff" stroke="none" stroke-width="1.8"/>
+<text x="1817" y="722" fill="#285ac4" font-weight="700" font-size="18" text-anchor="middle">并行处理</text>
+<rect x="1376" y="783" width="242" height="118" rx="12" fill="#eef5ff" stroke="none" stroke-width="1.8"/>
+<text x="1497" y="818" fill="#285ac4" font-weight="700" font-size="23" text-anchor="middle">语音  ASR</text>
+<text x="1497" y="853" fill="#122945" font-weight="400" font-size="20" text-anchor="middle">FFmpeg 分段提音</text>
+<text x="1497" y="882" fill="#425977" font-weight="400" font-size="20" text-anchor="middle">SenseVoiceSmall</text>
+<rect x="1652" y="783" width="242" height="118" rx="12" fill="#eef5ff" stroke="none" stroke-width="1.8"/>
+<text x="1773" y="818" fill="#285ac4" font-weight="700" font-size="23" text-anchor="middle">画面  OCR</text>
+<text x="1773" y="853" fill="#122945" font-weight="400" font-size="20" text-anchor="middle">FFmpeg 抽取关键帧</text>
+<text x="1773" y="882" fill="#425977" font-weight="400" font-size="20" text-anchor="middle">Tesseract 中英文</text>
+<path d="M1497 901 L1497 922 L1773 922 L1773 901" fill="none" stroke="#285ac4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"  />
+<path d="M1635 922 L1635 950" fill="none" stroke="#285ac4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#m1)"/>
+<text x="1635" y="983" fill="#122945" font-weight="700" font-size="27" text-anchor="middle">VideoContext</text>
+<text x="1635" y="1024" fill="#425977" font-weight="400" font-size="22" text-anchor="middle">按时间轴对齐语音、画面文字和证据帧</text>
+<path d="M1350 971 L1290 971" fill="none" stroke="#285ac4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#m1)"/>
+<text x="743" y="803" fill="#087c79" font-weight="700" font-size="24" text-anchor="start">超过 5 分钟</text>
+<text x="900" y="803" fill="#122945" font-weight="400" font-size="21" text-anchor="start">按 5 分钟分块，复用已有索引</text>
+<text x="743" y="848" fill="#425977" font-weight="400" font-size="22" text-anchor="start">摘要与关键词 → 向量化 → Qdrant</text>
+<text x="743" y="886" fill="#425977" font-weight="400" font-size="22" text-anchor="start">按目标生成检索词，混合打分取前 3 块</text>
+<rect x="742" y="909" width="516" height="46" rx="9" fill="#e7f6f3" stroke="none" stroke-width="1.8"/>
+<text x="1000" y="940" fill="#087c79" font-weight="700" font-size="21" text-anchor="middle">语义 60%     关键词 25%     画面文字 15%</text>
+<text x="743" y="995" fill="#122945" font-weight="700" font-size="22" text-anchor="start">按相关性回取原始片段，保留时间戳</text>
+<text x="743" y="1037" fill="#425977" font-weight="400" font-size="21" text-anchor="start">不超过 5 分钟时，主分析直接使用原片段</text>
+<path d="M715 971 L655 971" fill="none" stroke="#087c79" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#m2)"/>
+<rect x="106" y="783" width="144" height="98" rx="11" fill="#f1edfc" stroke="none" stroke-width="1.8"/>
+<text x="178" y="822" fill="#664bb6" font-weight="700" font-size="23" text-anchor="middle">Planner</text>
+<text x="178" y="857" fill="#122945" font-weight="400" font-size="21" text-anchor="middle">拆解任务</text>
+<rect x="289" y="783" width="149" height="98" rx="11" fill="#f1edfc" stroke="none" stroke-width="1.8"/>
+<text x="363.5" y="822" fill="#664bb6" font-weight="700" font-size="23" text-anchor="middle">Executor</text>
+<text x="363.5" y="857" fill="#122945" font-weight="400" font-size="21" text-anchor="middle">生成草稿</text>
+<rect x="477" y="783" width="147" height="98" rx="11" fill="#f1edfc" stroke="none" stroke-width="1.8"/>
+<text x="550.5" y="822" fill="#664bb6" font-weight="700" font-size="23" text-anchor="middle">Critic</text>
+<text x="550.5" y="857" fill="#122945" font-weight="400" font-size="21" text-anchor="middle">核验证据</text>
+<path d="M250 831 L284 831" fill="none" stroke="#664bb6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#m3)"/>
+<path d="M438 831 L472 831" fill="none" stroke="#664bb6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#m3)"/>
+<path d="M551 881 L551 913 L178 913 L178 886" fill="none" stroke="#664bb6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 9" marker-end="url(#m3)"/>
+<text x="365" y="949" fill="#664bb6" font-weight="700" font-size="21" text-anchor="middle">未通过时按反馈补证、重规划或重写</text>
+<text x="107" y="995" fill="#122945" font-weight="700" font-size="22" text-anchor="start">核对结论、来源、原文与时间戳</text>
+<text x="107" y="1037" fill="#425977" font-weight="400" font-size="21" text-anchor="start">输出结论、证据和建议，两轮仍未通过则附警告</text>
+<path d="M570 1070 L570 1098 L870 1098 L870 1121" fill="none" stroke="#087c79" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 9" marker-end="url(#m2)"/>
+<path d="M1000 1070 L1000 1121" fill="none" stroke="#087c79" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 9" marker-end="url(#m2)"/>
+<path d="M1635 1070 L1635 1098 L1130 1098 L1130 1121" fill="none" stroke="#087c79" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 9" marker-end="url(#m2)"/>
+<path d="M302 1070 L302 1121" fill="none" stroke="#664bb6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#m3)"/>
+<rect x="80" y="1126" width="1840" height="139" rx="18" fill="#e6f5f3" stroke="#afdcd5" stroke-width="1.8"/>
+<text x="108" y="1168" fill="#057667" font-weight="700" font-size="25" text-anchor="start">结果与后续操作</text>
+<text x="108" y="1207" fill="#122945" font-weight="400" font-size="21" text-anchor="start">按时间戳回看、搜索证据、追问或提交修订</text>
+<text x="108" y="1240" fill="#122945" font-weight="400" font-size="21" text-anchor="start">管理员可重放已登记的失败任务</text>
+<text x="743" y="1168" fill="#057667" font-weight="700" font-size="25" text-anchor="start">TaskEventService  ·  实时推送</text>
+<text x="743" y="1207" fill="#122945" font-weight="400" font-size="21" text-anchor="start">Redis Pub/Sub 分发任务事件</text>
+<text x="743" y="1240" fill="#122945" font-weight="400" font-size="21" text-anchor="start">SSE 推送阶段与结果，另有状态查询接口</text>
+<text x="1378" y="1168" fill="#057667" font-weight="700" font-size="25" text-anchor="start">独立转写与导出</text>
+<text x="1378" y="1207" fill="#122945" font-weight="400" font-size="21" text-anchor="start">转写由后端线程池异步执行，也支持 SSE</text>
+<text x="1378" y="1240" fill="#122945" font-weight="400" font-size="21" text-anchor="start">音频导出走下载接口，均不经过分析队列</text>
+<rect x="688" y="1149" width="2" height="93" rx="0" fill="#b5dcd8" stroke="none" stroke-width="1.8"/>
+<rect x="1323" y="1149" width="2" height="93" rx="0" fill="#b5dcd8" stroke="none" stroke-width="1.8"/>
+<path d="M80 1198 L36 1198 L36 237 L75 237" fill="none" stroke="#057667" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 9" marker-end="url(#m6)"/>
+<path d="M1920 1198 L1964 1198 L1964 237 L1925 237" fill="none" stroke="#057667" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 9" marker-end="url(#m6)"/>
+<rect x="3" y="716" width="66" height="40" rx="9" fill="#ddf2ef" stroke="none" stroke-width="1.8"/>
+<text x="36" y="743" fill="#057667" font-weight="700" font-size="19" text-anchor="middle">SSE</text>
+<rect x="1931" y="716" width="66" height="40" rx="9" fill="#ddf2ef" stroke="none" stroke-width="1.8"/>
+<text x="1964" y="743" fill="#057667" font-weight="700" font-size="19" text-anchor="middle">SSE</text>
+<text x="80" y="1325" fill="#122945" font-weight="700" font-size="26" text-anchor="start">存储与模型依赖</text>
+<text x="315" y="1325" fill="#425977" font-weight="400" font-size="20" text-anchor="start">后端通过 MyBatis-Plus、Redis 客户端、对象存储 SDK 和 HTTP 接口访问下列服务</text>
+<rect x="80" y="1350" width="330" height="191" rx="18" fill="#ffffff" stroke="#d6e0ec" stroke-width="1.8"/>
+<text x="101" y="1394" fill="#122945" font-weight="700" font-size="26" text-anchor="start">MySQL 8</text>
+<rect x="305" y="1366" width="85" height="34" rx="9" fill="#eaf1ff" stroke="none" stroke-width="1.8"/>
+<text x="347.5" y="1390" fill="#285ac4" font-weight="700" font-size="18" text-anchor="middle">3307</text>
+<rect x="101" y="1411" width="288" height="1.6" rx="0" fill="#d6e0ec" stroke="none" stroke-width="1.8"/>
+<text x="101" y="1449" fill="#425977" font-weight="400" font-size="20" text-anchor="start">用户、媒体、失败任务</text>
+<text x="101" y="1483" fill="#425977" font-weight="400" font-size="20" text-anchor="start">持久化分析断点与结果</text>
+<text x="101" y="1517" fill="#425977" font-weight="400" font-size="20" text-anchor="start">容器内部端口 3306</text>
+<rect x="430" y="1350" width="330" height="191" rx="18" fill="#ffffff" stroke="#d6e0ec" stroke-width="1.8"/>
+<text x="451" y="1394" fill="#122945" font-weight="700" font-size="26" text-anchor="start">Redis 7.4</text>
+<rect x="655" y="1366" width="85" height="34" rx="9" fill="#eaf1ff" stroke="none" stroke-width="1.8"/>
+<text x="697.5" y="1390" fill="#285ac4" font-weight="700" font-size="18" text-anchor="middle">6379</text>
+<rect x="451" y="1411" width="288" height="1.6" rx="0" fill="#d6e0ec" stroke="none" stroke-width="1.8"/>
+<text x="451" y="1449" fill="#425977" font-weight="400" font-size="20" text-anchor="start">会话、限流、锁与上传进度</text>
+<text x="451" y="1483" fill="#425977" font-weight="400" font-size="20" text-anchor="start">断点缓存、Trace 与事件</text>
+<text x="451" y="1517" fill="#425977" font-weight="400" font-size="20" text-anchor="start">Redisson  /  Pub/Sub</text>
+<rect x="780" y="1350" width="326" height="191" rx="18" fill="#ffffff" stroke="#d6e0ec" stroke-width="1.8"/>
+<text x="801" y="1394" fill="#122945" font-weight="700" font-size="26" text-anchor="start">MinIO</text>
+<rect x="1001" y="1366" width="85" height="34" rx="9" fill="#eaf1ff" stroke="none" stroke-width="1.8"/>
+<text x="1043.5" y="1390" fill="#285ac4" font-weight="700" font-size="18" text-anchor="middle">9000</text>
+<rect x="801" y="1411" width="284" height="1.6" rx="0" fill="#d6e0ec" stroke="none" stroke-width="1.8"/>
+<text x="801" y="1449" fill="#425977" font-weight="400" font-size="20" text-anchor="start">分片、视频原件、证据帧</text>
+<text x="801" y="1483" fill="#425977" font-weight="400" font-size="20" text-anchor="start">预签名地址用于视频播放</text>
+<text x="801" y="1517" fill="#425977" font-weight="400" font-size="20" text-anchor="start">管理控制台 9001</text>
+<rect x="1126" y="1350" width="310" height="191" rx="18" fill="#ffffff" stroke="#d6e0ec" stroke-width="1.8"/>
+<text x="1147" y="1394" fill="#122945" font-weight="700" font-size="26" text-anchor="start">Qdrant</text>
+<rect x="1331" y="1366" width="85" height="34" rx="9" fill="#eaf1ff" stroke="none" stroke-width="1.8"/>
+<text x="1373.5" y="1390" fill="#285ac4" font-weight="700" font-size="18" text-anchor="middle">6333</text>
+<rect x="1147" y="1411" width="268" height="1.6" rx="0" fill="#d6e0ec" stroke="none" stroke-width="1.8"/>
+<text x="1147" y="1449" fill="#425977" font-weight="400" font-size="20" text-anchor="start">video_chunks 向量集合</text>
+<text x="1147" y="1483" fill="#425977" font-weight="400" font-size="20" text-anchor="start">按媒体 ID 检索语义块</text>
+<text x="1147" y="1517" fill="#425977" font-weight="400" font-size="20" text-anchor="start">无远端分数时本地计算</text>
+<rect x="1456" y="1350" width="464" height="191" rx="18" fill="#f3effd" stroke="#d6c9f4" stroke-width="1.8"/>
+<text x="1477" y="1394" fill="#122945" font-weight="700" font-size="26" text-anchor="start">硅基流动 API</text>
+<rect x="1815" y="1366" width="85" height="34" rx="9" fill="#e8dffb" stroke="none" stroke-width="1.8"/>
+<text x="1857.5" y="1390" fill="#664bb6" font-weight="700" font-size="18" text-anchor="middle">HTTPS</text>
+<rect x="1477" y="1411" width="422" height="1.6" rx="0" fill="#d6e0ec" stroke="none" stroke-width="1.8"/>
+<text x="1477" y="1449" fill="#425977" font-weight="400" font-size="20" text-anchor="start">LLM     DeepSeek-V4.1-Flash（非思考）</text>
+<text x="1477" y="1483" fill="#425977" font-weight="400" font-size="20" text-anchor="start">ASR     FunAudioLLM/SenseVoiceSmall</text>
+<text x="1477" y="1517" fill="#425977" font-weight="400" font-size="20" text-anchor="start">向量     BAAI/bge-m3</text>
+<text x="80" y="1587" fill="#526986" font-weight="700" font-size="19" text-anchor="start">AI-Video-Analyzer     /     2026-12-13</text>
+<text x="1920" y="1587" fill="#425977" font-weight="400" font-size="19" text-anchor="end">按 01 至 07 阅读主流程。橙色箭头表示消息投递，紫色虚线表示分析回路，绿色虚线表示事件回传。</text>
+</svg>

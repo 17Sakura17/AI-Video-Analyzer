@@ -1,0 +1,26 @@
+{
+  "calls" : 2,
+  "citation" : true,
+  "correct" : true,
+  "expected" : "证据反驳",
+  "fetch" : 1,
+  "ms" : 1356,
+  "report" : {
+    "time" : "2026-12-15T12:51:40+08:00",
+    "message" : "",
+    "findings" : [ {
+      "video" : "本视频",
+      "media" : 1,
+      "ms" : 0,
+      "ref" : "E1",
+      "claim" : "市立声音档案馆在2025年公开了一百项录音",
+      "status" : "证据反驳",
+      "reason" : "P1说明馆藏与公开数量不同：2025年收到一百项录音，实际公开仅四十项，视频所称“公开一百项”混淆了收到与公开两个口径，数字不符。",
+      "url" : "https://archive.example/F2",
+      "title" : "市立声音档案馆公告",
+      "date" : "",
+      "quote" : "2025年市立声音档案馆收到一百项录音"
+    } ]
+  },
+  "search" : 1
+}

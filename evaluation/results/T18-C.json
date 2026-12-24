@@ -1,0 +1,97 @@
+{
+  "answer" : {
+    "strategy" : "STUFF",
+    "dimensions" : [ ],
+    "sections" : [ {
+      "heading" : "简介规定的现场发票时间",
+      "text" : "视频1的简介说明，该场放映为公益场，领票以线上为主，每人限领两张；剩余票在开场前十五分钟才在现场发放。也就是说，现场发票的官方时间点是开场前15分钟。",
+      "refs" : [ "V1E1" ]
+    }, {
+      "heading" : "观众期望与建议",
+      "text" : "评论区中有观众反映现场领票排队太久，并建议能否提前半小时发票。把这一建议与简介对照，观众期望的现场发票时间比简介所述提前约30分钟；如果按该建议执行，现场发票将比现状早约15分钟（即开场前45分钟开始），而不是与简介中的时间点相差30分钟。需要说明的是，这只是视频1下一位观众的个人建议，并不代表所有观众的意见，也不是已确认的安排。",
+      "refs" : [ "V1E1" ]
+    }, {
+      "heading" : "其他评论仅为补充背景",
+      "text" : "视频1的评论还提到希望花絮更长、最后一排字幕被遮挡、希望增加导演签名环节等，这些与现场发票时间没有直接关系，不能据此推断发票时间。",
+      "refs" : [ "V1E2", "V1E3", "V1E4" ]
+    } ],
+    "evidence" : [ {
+      "ref" : "V1E1",
+      "video" : "视频1",
+      "name" : "独立电影放映手记",
+      "original" : {
+        "evidenceId" : "b07078b7-373a-3ba4-aa94-c4c9c4260a91",
+        "mediaId" : 4,
+        "sourceType" : "COMMENT",
+        "sourceId" : "C7",
+        "content" : "现场领票排队太久，能否提前半小时发票？",
+        "startMs" : null,
+        "endMs" : null,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.4935759860516862
+    }, {
+      "ref" : "V1E2",
+      "video" : "视频1",
+      "name" : "独立电影放映手记",
+      "original" : {
+        "evidenceId" : "dc65300a-48c7-32a0-b3f0-ce274c836230",
+        "mediaId" : 4,
+        "sourceType" : "COMMENT",
+        "sourceId" : "C2",
+        "content" : "花絮能再长一点吗？",
+        "startMs" : null,
+        "endMs" : null,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.389913100941775
+    }, {
+      "ref" : "V1E3",
+      "video" : "视频1",
+      "name" : "独立电影放映手记",
+      "original" : {
+        "evidenceId" : "bfa98936-07f8-3dea-912d-7d67ef98844a",
+        "mediaId" : 4,
+        "sourceType" : "COMMENT",
+        "sourceId" : "C3",
+        "content" : "我坐最后一排，字幕还是被挡住了。",
+        "startMs" : null,
+        "endMs" : null,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.38588813806847355
+    }, {
+      "ref" : "V1E4",
+      "video" : "视频1",
+      "name" : "独立电影放映手记",
+      "original" : {
+        "evidenceId" : "e9342164-d497-3313-b5eb-9cc0400b9ff7",
+        "mediaId" : 4,
+        "sourceType" : "COMMENT",
+        "sourceId" : "C4",
+        "content" : "希望增加导演签名环节。",
+        "startMs" : null,
+        "endMs" : null,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.35874683241338107
+    } ],
+    "notes" : [ ],
+    "calls" : 1,
+    "reservedTokens" : 2578
+  },
+  "error" : "",
+  "calls" : 1,
+  "responseMs" : 3214,
+  "mapMs" : [ ],
+  "parallelMs" : 0,
+  "extracted" : [ ]
+}

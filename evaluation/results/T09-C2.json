@@ -1,0 +1,114 @@
+{
+  "answer" : {
+    "strategy" : "STUFF",
+    "dimensions" : [ ],
+    "sections" : [ {
+      "heading" : "番茄株距",
+      "text" : "视频1在画面中给出了番茄的种植间距——株距为45厘米。这一数值来自视频中的文字标注，属于可直接读取的种植参数；旁白未对间距作进一步解释，因此不宜据此推断该间距适用于所有品种或所有地块条件。",
+      "refs" : [ "V1E1", "V1E2" ]
+    }, {
+      "heading" : "幼苗固定方法",
+      "text" : "视频1的旁白说明，番茄苗移栽后要插竹竿作支撑，并用绑带将苗固定在竹竿上，绑带需留松，避免勒伤茎秆。这是作者给出的操作建议，视频未展示具体绑扎手法或绑带材质，执行时可结合植株长势自行调整松紧。",
+      "refs" : [ "V1E1" ]
+    }, {
+      "heading" : "相关种植条件",
+      "text" : "同一视频还提到几项配套条件：选点时可先看日照，示例中南墙下午约有四小时阳光；翻土时捡出碎砖，翻土深度约一掌；堆肥需混入干树叶并盖好盖子。这些是作者在视频1中陈述的做法与观察，未经独立核验，可作为参考而非硬性标准。",
+      "refs" : [ "V1E3", "V1E4", "V1E5" ]
+    } ],
+    "evidence" : [ {
+      "ref" : "V1E1",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "3-ASR-300000-360000",
+        "mediaId" : 3,
+        "sourceType" : "ASR",
+        "sourceId" : "300000-360000",
+        "content" : "番茄苗移栽后插竹竿支撑，绑带留松。",
+        "startMs" : 300000,
+        "endMs" : 360000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.18347203272673296
+    }, {
+      "ref" : "V1E2",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "3-OCR-300000-360000",
+        "mediaId" : 3,
+        "sourceType" : "OCR",
+        "sourceId" : "300000-360000",
+        "content" : "番茄株距 45厘米",
+        "startMs" : 300000,
+        "endMs" : 360000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.1742984310903963
+    }, {
+      "ref" : "V1E3",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "3-ASR-0-60000",
+        "mediaId" : 3,
+        "sourceType" : "ASR",
+        "sourceId" : "0-60000",
+        "content" : "我们先看看日照，南墙下午有四小时阳光。",
+        "startMs" : 0,
+        "endMs" : 60000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.14503453272673297
+    }, {
+      "ref" : "V1E4",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "3-ASR-60000-120000",
+        "mediaId" : 3,
+        "sourceType" : "ASR",
+        "sourceId" : "60000-120000",
+        "content" : "翻土时捡出碎砖，深度约一掌。",
+        "startMs" : 60000,
+        "endMs" : 120000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.14503453272673297
+    }, {
+      "ref" : "V1E5",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "3-ASR-120000-180000",
+        "mediaId" : 3,
+        "sourceType" : "ASR",
+        "sourceId" : "120000-180000",
+        "content" : "堆肥要混入干树叶，盖好盖子。",
+        "startMs" : 120000,
+        "endMs" : 180000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.14503453272673297
+    } ],
+    "notes" : [ ],
+    "calls" : 1,
+    "reservedTokens" : 2551
+  },
+  "error" : "",
+  "calls" : 1,
+  "responseMs" : 3599,
+  "mapMs" : [ ],
+  "parallelMs" : 0,
+  "extracted" : [ ]
+}

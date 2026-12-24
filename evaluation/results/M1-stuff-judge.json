@@ -1,0 +1,9 @@
+{
+  "scores" : [ 1, 1, 1, 1 ],
+  "reason" : "未提供待评估回答，无法对照问题与标准答案审查必要条件、数值与主体，准确性、相关性、完整性均无从判断，证据忠实度亦无引用可核。",
+  "covered" : [ 0, 0, 0 ],
+  "attributed" : 0,
+  "claims" : 0,
+  "common" : false,
+  "conflict" : false
+}

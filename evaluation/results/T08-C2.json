@@ -1,0 +1,114 @@
+{
+  "answer" : {
+    "strategy" : "STUFF",
+    "dimensions" : [ ],
+    "sections" : [ {
+      "heading" : "视频内容中的种法与理由",
+      "text" : "视频1的画面文字给出了花带宽度为60厘米这一尺寸信息，但并未说明向日葵具体种在哪一侧。视频1的口述内容则明确主张把向日葵种在北边，理由是避免遮挡矮苗，这属于作者在视频中给出的种植安排及其考虑。",
+      "refs" : [ "V1E4", "V1E5" ]
+    }, {
+      "heading" : "评论中的不同意见",
+      "text" : "评论中有人提出相反看法，认为向日葵种在南边更好看，但这条评论只给出了“更好看”的观感判断，没有进一步说明光照、空间或遮挡等具体理由。因此，双方的依据并不在同一层面：视频1侧重不挡矮苗的功能性考虑，评论侧重观赏效果。",
+      "refs" : [ "V1E1" ]
+    }, {
+      "heading" : "其他评论与结论",
+      "text" : "其余评论分别请求多分享薄荷照片、希望食堂公布这批菜的做法，与向日葵种植位置无关，不能作为判断依据。综合来看，视频1主张北边种植，理由是防止遮挡矮苗；评论中有观众偏好南边，理由仅是视觉效果更好看。双方理由都较简短，现有证据不足以判断哪种方案在实际种植条件下更优。",
+      "refs" : [ "V1E2", "V1E3" ]
+    } ],
+    "evidence" : [ {
+      "ref" : "V1E1",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "f9aea822-1a2c-3167-98db-7c69ce41ccda",
+        "mediaId" : 3,
+        "sourceType" : "COMMENT",
+        "sourceId" : "C3",
+        "content" : "我觉得向日葵种在南边更好看。",
+        "startMs" : null,
+        "endMs" : null,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.3940816250294132
+    }, {
+      "ref" : "V1E2",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "033be5ea-1a42-3f3c-8b15-677d90cc0583",
+        "mediaId" : 3,
+        "sourceType" : "COMMENT",
+        "sourceId" : "C7",
+        "content" : "请多分享薄荷的照片。",
+        "startMs" : null,
+        "endMs" : null,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.24467476230277493
+    }, {
+      "ref" : "V1E3",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "5abe26c4-a6ee-373b-94af-1af3563af542",
+        "mediaId" : 3,
+        "sourceType" : "COMMENT",
+        "sourceId" : "C2",
+        "content" : "希望食堂公布这批菜做了什么。",
+        "startMs" : null,
+        "endMs" : null,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.20867718819071876
+    }, {
+      "ref" : "V1E4",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "3-ASR-480000-540000",
+        "mediaId" : 3,
+        "sourceType" : "ASR",
+        "sourceId" : "480000-540000",
+        "content" : "向日葵靠北边种，不挡住矮苗。",
+        "startMs" : 480000,
+        "endMs" : 540000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.1980806711468297
+    }, {
+      "ref" : "V1E5",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "3-OCR-480000-540000",
+        "mediaId" : 3,
+        "sourceType" : "OCR",
+        "sourceId" : "480000-540000",
+        "content" : "花带宽度 60厘米",
+        "startMs" : 480000,
+        "endMs" : 540000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.1525516375894882
+    } ],
+    "notes" : [ ],
+    "calls" : 1,
+    "reservedTokens" : 2545
+  },
+  "error" : "",
+  "calls" : 1,
+  "responseMs" : 3756,
+  "mapMs" : [ ],
+  "parallelMs" : 0,
+  "extracted" : [ ]
+}

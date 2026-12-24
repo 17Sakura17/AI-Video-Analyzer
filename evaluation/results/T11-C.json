@@ -1,0 +1,110 @@
+{
+  "answer" : {
+    "strategy" : "STUFF",
+    "dimensions" : [ ],
+    "sections" : [ {
+      "heading" : "平票时的决定方式",
+      "text" : "根据视频1的说明，入围评选在复选阶段如果出现同分情况，会交由学生代表投票决定。因此，平票的最终裁定者是学生代表，而不是初选阶段的志愿者评委。",
+      "refs" : [ "V1E4" ]
+    }, {
+      "heading" : "评选流程背景",
+      "text" : "视频1还介绍了评选的整体安排：初选由五名志愿者各自打分，复选则处理同分情形，由学生代表投票。征片主题为“河岸记忆”，选片看重地方故事并优先本地导演，每位导演限投一部并需附创作说明。这些信息有助于理解平票机制所处的评选环节，但平票由谁决定这一点，直接依据仍是复选阶段的学生代表投票安排。",
+      "refs" : [ "V1E1", "V1E2", "V1E3", "V1E4", "V1E5" ]
+    } ],
+    "evidence" : [ {
+      "ref" : "V1E1",
+      "video" : "视频1",
+      "name" : "独立电影放映手记",
+      "original" : {
+        "evidenceId" : "4-ASR-0-60000",
+        "mediaId" : 4,
+        "sourceType" : "ASR",
+        "sourceId" : "0-60000",
+        "content" : "我们选短片看重地方故事，优先本地导演。",
+        "startMs" : 0,
+        "endMs" : 60000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.10361416218900144
+    }, {
+      "ref" : "V1E2",
+      "video" : "视频1",
+      "name" : "独立电影放映手记",
+      "original" : {
+        "evidenceId" : "4-ASR-60000-120000",
+        "mediaId" : 4,
+        "sourceType" : "ASR",
+        "sourceId" : "60000-120000",
+        "content" : "每位导演只能投一部，附上创作说明。",
+        "startMs" : 60000,
+        "endMs" : 120000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.10361416218900144
+    }, {
+      "ref" : "V1E3",
+      "video" : "视频1",
+      "name" : "独立电影放映手记",
+      "original" : {
+        "evidenceId" : "4-ASR-120000-180000",
+        "mediaId" : 4,
+        "sourceType" : "ASR",
+        "sourceId" : "120000-180000",
+        "content" : "初选由五名志愿者各自打分。",
+        "startMs" : 120000,
+        "endMs" : 180000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.10361416218900144
+    }, {
+      "ref" : "V1E4",
+      "video" : "视频1",
+      "name" : "独立电影放映手记",
+      "original" : {
+        "evidenceId" : "4-ASR-180000-240000",
+        "mediaId" : 4,
+        "sourceType" : "ASR",
+        "sourceId" : "180000-240000",
+        "content" : "复选遇到同分，交给学生代表投票。",
+        "startMs" : 180000,
+        "endMs" : 240000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.10361416218900144
+    }, {
+      "ref" : "V1E5",
+      "video" : "视频1",
+      "name" : "独立电影放映手记",
+      "original" : {
+        "evidenceId" : "4-OCR-0-60000",
+        "mediaId" : 4,
+        "sourceType" : "OCR",
+        "sourceId" : "0-60000",
+        "content" : "征片主题 河岸记忆",
+        "startMs" : 0,
+        "endMs" : 60000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.09843345407955136
+    } ],
+    "notes" : [ ],
+    "calls" : 1,
+    "reservedTokens" : 2545
+  },
+  "error" : "",
+  "calls" : 1,
+  "responseMs" : 2360,
+  "mapMs" : [ ],
+  "parallelMs" : 0,
+  "extracted" : [ ]
+}

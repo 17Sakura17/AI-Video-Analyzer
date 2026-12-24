@@ -1,0 +1,12 @@
+{
+  "base": "acb7881",
+  "dev": [1,2],
+  "test": [3,4],
+  "rounds": 1,
+  "primary": ["C","C2"],
+  "ablation": ["A","B","C","B2","C2"],
+  "change": "B2/C2 replace fallback terms with first 16 distinct adjacent letter/number pairs within runs. All retrieval weights unchanged.",
+  "agentTopK": 5,
+  "pass": "all four >=4",
+  "comparison": "same six ASR windows, natural strategy-specific prompts, two rounds max"
+}

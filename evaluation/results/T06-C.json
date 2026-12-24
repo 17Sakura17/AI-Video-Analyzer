@@ -1,0 +1,114 @@
+{
+  "answer" : {
+    "strategy" : "STUFF",
+    "dimensions" : [ ],
+    "sections" : [ {
+      "heading" : "评论中的缓解建议",
+      "text" : "针对换种子时拥挤的问题，现有评论中能直接对应这一场景的建议只有一条：视频1的评论提出交换会太挤，建议采用分时入场的方式，把参与人群按时间段错开。该建议来自观众，属于个人意见，并非已被验证的活动安排。",
+      "refs" : [ "V1E1" ]
+    }, {
+      "heading" : "其他评论只能作间接参考",
+      "text" : "视频1还有评论涉及参观时间调整，建议改到周日，理由是周六要上班；但这条针对的是参观安排而非换种子环节，只能作为错峰思路的间接参考，不能直接当作解决拥挤的措施。另有评论提及食堂公布菜品做法、分享薄荷照片和向日葵种植位置，均与换种子拥挤无直接关系。",
+      "refs" : [ "V1E3", "V1E5", "V1E2", "V1E4" ]
+    }, {
+      "heading" : "证据局限",
+      "text" : "现有证据仅来自视频1的少量观众评论，样本有限，未提供活动组织方的正式安排或实际效果。因此可归纳的建议是分时入场，并参考错峰安排时间，但是否可行及具体时段划分仍需活动方结合场地和人手进一步确认。",
+      "refs" : [ "V1E1", "V1E3" ]
+    } ],
+    "evidence" : [ {
+      "ref" : "V1E1",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "465caa3b-2677-3443-ba1b-32470c4b73f2",
+        "mediaId" : 3,
+        "sourceType" : "COMMENT",
+        "sourceId" : "C4",
+        "content" : "交换会太挤了，建议分时入场。",
+        "startMs" : null,
+        "endMs" : null,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.4583675955461521
+    }, {
+      "ref" : "V1E2",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "033be5ea-1a42-3f3c-8b15-677d90cc0583",
+        "mediaId" : 3,
+        "sourceType" : "COMMENT",
+        "sourceId" : "C7",
+        "content" : "请多分享薄荷的照片。",
+        "startMs" : null,
+        "endMs" : null,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.3689032619279805
+    }, {
+      "ref" : "V1E3",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "812f4b31-a076-31f1-a313-e46de3e4ce6c",
+        "mediaId" : 3,
+        "sourceType" : "COMMENT",
+        "sourceId" : "C6",
+        "content" : "建议参观改到周日，周六要上班。",
+        "startMs" : null,
+        "endMs" : null,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.33730398440216697
+    }, {
+      "ref" : "V1E4",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "f9aea822-1a2c-3167-98db-7c69ce41ccda",
+        "mediaId" : 3,
+        "sourceType" : "COMMENT",
+        "sourceId" : "C3",
+        "content" : "我觉得向日葵种在南边更好看。",
+        "startMs" : null,
+        "endMs" : null,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.3276363541827284
+    }, {
+      "ref" : "V1E5",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "5abe26c4-a6ee-373b-94af-1af3563af542",
+        "mediaId" : 3,
+        "sourceType" : "COMMENT",
+        "sourceId" : "C2",
+        "content" : "希望食堂公布这批菜做了什么。",
+        "startMs" : null,
+        "endMs" : null,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.31633633624101687
+    } ],
+    "notes" : [ ],
+    "calls" : 1,
+    "reservedTokens" : 2546
+  },
+  "error" : "",
+  "calls" : 1,
+  "responseMs" : 4722,
+  "mapMs" : [ ],
+  "parallelMs" : 0,
+  "extracted" : [ ]
+}

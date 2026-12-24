@@ -1,0 +1,114 @@
+{
+  "answer" : {
+    "strategy" : "STUFF",
+    "dimensions" : [ ],
+    "sections" : [ {
+      "heading" : "视频内容给出的位置与理由",
+      "text" : "视频1中，作者陈述向日葵要种在靠北边的位置，理由是避免挡住较矮的苗，兼顾采光与空间安排。这是作者在视频中的说法，属于种植方案陈述，并未经过独立核验。同一视频还提到，第一次收获会把生菜送给社区食堂，可见该片段讨论的是菜园种植与社区分享的整体安排，向日葵位置只是其中一项。",
+      "refs" : [ "V1E4", "V1E5" ]
+    }, {
+      "heading" : "评论中的不同意见及理由",
+      "text" : "评论中出现相反看法：有观众认为向日葵种在南边更好看，给出的理由是观赏效果，而非遮挡或生长条件。这条评论只代表该观众的个人偏好，不能据此推断所有观众都持相同意见，也不能当作种植效果的客观结论。与位置问题无直接关系的评论还有：有人希望多分享薄荷的照片，有人希望食堂公布这批菜做了什么；这些属于观众的其他诉求，不能用来支持任何一方的种植理由。",
+      "refs" : [ "V1E1", "V1E2", "V1E3" ]
+    }, {
+      "heading" : "双方分歧的性质",
+      "text" : "综合来看，双方的分歧在于评价标准不同：视频1作者从矮苗是否被遮挡出发，主张向日葵靠北边种，属于功能性考虑；评论中的观众从画面好看与否出发，倾向南边，属于审美偏好。现有证据只包含一条相关评论，缺少更多观众理由或实际种植结果，因此无法判断哪种位置在实际效果上更优，也不能把任一方说法当作已验证的事实。",
+      "refs" : [ "V1E4", "V1E1" ]
+    } ],
+    "evidence" : [ {
+      "ref" : "V1E1",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "f9aea822-1a2c-3167-98db-7c69ce41ccda",
+        "mediaId" : 3,
+        "sourceType" : "COMMENT",
+        "sourceId" : "C3",
+        "content" : "我觉得向日葵种在南边更好看。",
+        "startMs" : null,
+        "endMs" : null,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.3340816250294132
+    }, {
+      "ref" : "V1E2",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "033be5ea-1a42-3f3c-8b15-677d90cc0583",
+        "mediaId" : 3,
+        "sourceType" : "COMMENT",
+        "sourceId" : "C7",
+        "content" : "请多分享薄荷的照片。",
+        "startMs" : null,
+        "endMs" : null,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.24467476230277493
+    }, {
+      "ref" : "V1E3",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "5abe26c4-a6ee-373b-94af-1af3563af542",
+        "mediaId" : 3,
+        "sourceType" : "COMMENT",
+        "sourceId" : "C2",
+        "content" : "希望食堂公布这批菜做了什么。",
+        "startMs" : null,
+        "endMs" : null,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.20867718819071876
+    }, {
+      "ref" : "V1E4",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "3-ASR-480000-540000",
+        "mediaId" : 3,
+        "sourceType" : "ASR",
+        "sourceId" : "480000-540000",
+        "content" : "向日葵靠北边种，不挡住矮苗。",
+        "startMs" : 480000,
+        "endMs" : 540000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.1206587961468297
+    }, {
+      "ref" : "V1E5",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "3-ASR-540000-600000",
+        "mediaId" : 3,
+        "sourceType" : "ASR",
+        "sourceId" : "540000-600000",
+        "content" : "第一次收获把生菜送给社区食堂。",
+        "startMs" : 540000,
+        "endMs" : 600000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.1206587961468297
+    } ],
+    "notes" : [ ],
+    "calls" : 1,
+    "reservedTokens" : 2554
+  },
+  "error" : "",
+  "calls" : 1,
+  "responseMs" : 5172,
+  "mapMs" : [ ],
+  "parallelMs" : 0,
+  "extracted" : [ ]
+}

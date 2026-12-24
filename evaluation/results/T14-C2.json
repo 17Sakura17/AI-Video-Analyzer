@@ -1,0 +1,38 @@
+{
+  "answer" : {
+    "strategy" : "STUFF",
+    "dimensions" : [ ],
+    "sections" : [ {
+      "heading" : "备用放映设备的输入接口",
+      "text" : "根据视频1的画面信息，备用放映设备对应的输入接口标注为“备用输入 HDMI2”，即该备用设备使用的是 HDMI2 输入接口。",
+      "refs" : [ "V1E1" ]
+    } ],
+    "evidence" : [ {
+      "ref" : "V1E1",
+      "video" : "视频1",
+      "name" : "独立电影放映手记",
+      "original" : {
+        "evidenceId" : "4-OCR-480000-540000",
+        "mediaId" : 4,
+        "sourceType" : "OCR",
+        "sourceId" : "480000-540000",
+        "content" : "备用输入 HDMI2",
+        "startMs" : 480000,
+        "endMs" : 540000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.16661417819984653
+    } ],
+    "notes" : [ ],
+    "calls" : 1,
+    "reservedTokens" : 2509
+  },
+  "error" : "",
+  "calls" : 1,
+  "responseMs" : 1161,
+  "mapMs" : [ ],
+  "parallelMs" : 0,
+  "extracted" : [ ]
+}

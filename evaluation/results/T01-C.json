@@ -1,0 +1,59 @@
+{
+  "answer" : {
+    "strategy" : "STUFF",
+    "dimensions" : [ ],
+    "sections" : [ {
+      "heading" : "防杂物的做法",
+      "text" : "视频1在讲雨水收集时提到，把收集桶放在落水管下方，并在桶上加装滤网来拦截树叶等杂物。这是目前证据中唯一直接针对“防止杂物进入”的具体做法，可以作为参考。",
+      "refs" : [ "V1E1" ]
+    }, {
+      "heading" : "适用范围与不确定性",
+      "text" : "需要注意的是，这一说法出现在视频1对场地布置的说明中，属于作者给出的做法，并非经过独立验证的结论；证据也没有涉及滤网孔径、清理频率或不同降雨强度下的效果。因此，它可以作为起步建议，但实际使用时还需结合落水管尺寸和当地落叶情况自行调整，并定期清理滤网以防堵塞。",
+      "refs" : [ "V1E2" ]
+    } ],
+    "evidence" : [ {
+      "ref" : "V1E1",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "3-ASR-0-60000",
+        "mediaId" : 3,
+        "sourceType" : "ASR",
+        "sourceId" : "0-60000",
+        "content" : "我们先看看日照，南墙下午有四小时阳光。",
+        "startMs" : 0,
+        "endMs" : 60000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.11964619231290505
+    }, {
+      "ref" : "V1E2",
+      "video" : "视频1",
+      "name" : "城市花园记录",
+      "original" : {
+        "evidenceId" : "3-ASR-60000-120000",
+        "mediaId" : 3,
+        "sourceType" : "ASR",
+        "sourceId" : "60000-120000",
+        "content" : "翻土时捡出碎砖，深度约一掌。",
+        "startMs" : 60000,
+        "endMs" : 120000,
+        "publishedAtMs" : null,
+        "platform" : "",
+        "platformVideoId" : ""
+      },
+      "score" : 0.11964619231290505
+    } ],
+    "notes" : [ ],
+    "calls" : 1,
+    "reservedTokens" : 2548
+  },
+  "error" : "",
+  "calls" : 1,
+  "responseMs" : 2866,
+  "mapMs" : [ ],
+  "parallelMs" : 0,
+  "extracted" : [ ]
+}

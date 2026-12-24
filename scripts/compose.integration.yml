@@ -1,0 +1,42 @@
+# Disposable services, loopback ports only. No production volumes or credentials.
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: test-only
+      MYSQL_DATABASE: ai_video_analyzer_it
+      MYSQL_USER: test
+      MYSQL_PASSWORD: test-only
+    ports: ["127.0.0.1:23306:3306"]
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--requirepass", "test-only"]
+    ports: ["127.0.0.1:26379:6379"]
+  vectors:
+    image: qdrant/qdrant:v1.18.2
+    ports: ["127.0.0.1:26333:6333"]
+  objects:
+    image: ${IT_MINIO_IMAGE:-quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z}
+    environment:
+      MINIO_ROOT_USER: test-user
+      MINIO_ROOT_PASSWORD: test-only
+    command: server /data
+    ports: ["127.0.0.1:29000:9000"]
+  namesrv:
+    image: apache/rocketmq:5.3.4
+    command: sh mqnamesrv
+    environment:
+      JAVA_OPT_EXT: "-Xms128m -Xmx256m -Xmn64m"
+    ports: ["127.0.0.1:29876:9876"]
+  broker:
+    image: apache/rocketmq:5.3.4
+    depends_on: [namesrv]
+    environment:
+      JAVA_OPT_EXT: "-Xms256m -Xmx512m -Xmn128m -XX:MaxDirectMemorySize=256m"
+    command:
+      - sh
+      - -c
+      - |
+        printf 'brokerIP1=127.0.0.1\nlistenPort=20911\nautoCreateTopicEnable=true\n' > /tmp/it.conf
+        exec sh mqbroker -n namesrv:9876 -c /tmp/it.conf
+    ports: ["127.0.0.1:20911:20911","127.0.0.1:20909:20909"]

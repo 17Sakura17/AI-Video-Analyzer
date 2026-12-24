@@ -1,0 +1,10 @@
+# Windows local deployment. The original MinIO registry is no longer accessible.
+services:
+  minio:
+    image: ${AI_VIDEO_ANALYZER_MINIO_IMAGE:-ai-video-analyzer-local/minio:RELEASE.2025-09-07T16-13-09Z}
+    pull_policy: never
+  qdrant:
+    volumes:
+      - qdrant-windows:/qdrant/storage
+volumes:
+  qdrant-windows:

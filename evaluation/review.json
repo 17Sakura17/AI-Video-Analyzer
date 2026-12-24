@@ -1,0 +1,8 @@
+{
+  "M1-stuff":{"covered":[1,1,1],"attribution":[1,1,1],"common":true,"conflict":true,"note":"首段含三方用途和明确时段，末两段涉及噪声管理、用途互斥和上午冲突。第二段把周转机制泛化到视频3，且未引视频2控音原文。Judge 错称无回答。"},
+  "M1-map":{"covered":[0,0,0],"attribution":[1,1,1],"common":false,"conflict":false,"note":"仅发布家具与预约两段，各视频方向可辨，但缺视频1的讨论去处、视频2的阅读去处及视频3的具体时段。未完整指出共同考虑和全天用途冲突。"},
+  "M2-stuff":{"covered":[1,1,0],"attribution":[1,1,0],"common":false,"conflict":true,"note":"正确区分20分钟离席和10分钟未到。第二段先断言三方均有释放规则，随后承认视频3未明示，第三方要点自相矛盾。还把转写噪声424当真。"},
+  "M2-map":{"covered":[0,0,0],"attribution":[],"common":false,"conflict":false,"note":"两轮均未通过校验，无已发布观点。计一次失败，归属精度无分母。"},
+  "M3-stuff":{"covered":[1,1,1],"attribution":[1,1,1],"common":true,"conflict":true,"note":"第一、二段给出四周试行和噪声投诉，第三段三种调整对象及条件齐备。第一段对用途可变性的推断偏强。Judge 错称无回答。"},
+  "M3-map":{"covered":[1,1,1],"attribution":[1,1,1],"common":true,"conflict":true,"note":"监测、调整与共识段覆盖标准，三种调整均有对应归属。首段把视频1不划讨论角说成划出讨论角，是标准要点外的严重错误。"}
+}
