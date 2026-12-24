@@ -47,12 +47,16 @@ public class TaskStore {
     }
 
     public void insert(VideoTask task, Long media, String goal) {
+        insert(task, media, goal, false);
+    }
+
+    void insert(VideoTask task, Long media, String goal, boolean remote) {
         db.update("""
                 INSERT INTO video_tasks(task_id,task_key,live_key,kind,user_id,media_id,goal_digest,
-                    request_json,state,stage,message,next_send)
-                VALUES (?,?,?,?,?,?,?,?,'QUEUED','QUEUED',?,CURRENT_TIMESTAMP(3))
+                    request_json,state,stage,message,next_send,download_pending)
+                VALUES (?,?,?,?,?,?,?,?,'QUEUED','QUEUED',?,CURRENT_TIMESTAMP(3),?)
                 """, task.id(), task.key(), task.key(), task.kind().name(), task.user(), media,
-                goal == null ? null : AnalysisTaskKeys.goalDigest(goal), task.request(), task.event().message());
+                goal == null ? null : AnalysisTaskKeys.goalDigest(goal), task.request(), task.event().message(), remote);
     }
 
     public VideoTask live(String key) {
@@ -85,7 +89,8 @@ public class TaskStore {
 
     public boolean claimSend(String id) {
         return db.update("""
-                UPDATE video_tasks SET next_send=TIMESTAMPADD(SECOND,30,CURRENT_TIMESTAMP(3)),send_count=send_count+1
+                UPDATE video_tasks SET next_send=TIMESTAMPADD(SECOND,30,CURRENT_TIMESTAMP(3)),send_count=send_count+1,
+                stage=IF(stage='WAITING_DOWNLOAD','QUEUED',stage)
                 WHERE task_id=? AND next_send<=CURRENT_TIMESTAMP(3)
                 """, id) == 1;
     }
@@ -94,14 +99,34 @@ public class TaskStore {
         // Recovery can resend a running task. A late ACK must not defer a newer send or attempt.
         db.update("""
                 UPDATE video_tasks SET next_send=TIMESTAMPADD(HOUR,2,CURRENT_TIMESTAMP(3))
-                WHERE task_id=? AND send_count=? AND attempts=? AND state IN ('QUEUED','PROCESSING')
+                WHERE task_id=? AND stage<>'WAITING_DOWNLOAD' AND send_count=? AND attempts=? AND state IN ('QUEUED','PROCESSING')
                 """, task.id(), task.sends() + 1, task.attempts());
+    }
+
+    public boolean defer(VideoTask task, int seconds, String message) {
+        // The consumer ACKs this envelope. next_send owns another delivery, not a failed attempt.
+        return db.update("""
+                UPDATE video_tasks SET state='QUEUED',stage='WAITING_DOWNLOAD',message=?,download_reserved=0,
+                    next_send=TIMESTAMPADD(SECOND,?,CURRENT_TIMESTAMP(3))
+                WHERE task_id=? AND kind='IMPORT' AND attempts=? AND state=? AND stage=?
+                """, message, seconds, task.id(), task.attempts(), task.event().state().name(),
+                task.event().stage().name()) == 1;
+    }
+
+    public boolean cancelDownload(long user, String id) {
+        return db.update("""
+                UPDATE video_tasks SET state='FAILED',stage='FAILED',message='下载已取消',
+                    live_key=NULL,next_send=NULL,download_reserved=0,download_pending=FALSE
+                WHERE task_id=? AND user_id=? AND kind='IMPORT' AND download_pending=TRUE
+                  AND state IN ('QUEUED','PROCESSING') AND stage<>'DOWNLOAD_SAVING'
+                """, id, user) == 1;
     }
 
     public boolean begin(String id, int attempt) {
         return db.update("""
                 UPDATE video_tasks SET attempts=?,state='PROCESSING',stage='CONSUMING',message='正在执行',
-                next_send=TIMESTAMPADD(HOUR,2,CURRENT_TIMESTAMP(3))
+                download_reserved=0,download_observed=0,download_day=NULL,
+                next_send=TIMESTAMPADD(MINUTE,IF(download_pending,2,120),CURRENT_TIMESTAMP(3))
                 WHERE task_id=? AND attempts=? AND state IN ('QUEUED','PROCESSING')
                 """, attempt, id, attempt - 1) == 1;
     }
@@ -116,7 +141,8 @@ public class TaskStore {
         boolean failed = outcome == null;
         String state = failed ? "FAILED" : outcome.partial() ? "PARTIAL" : "COMPLETED";
         return db.update("""
-                UPDATE video_tasks SET state=?,stage=?,message=?,result_json=?,live_key=?,next_send=NULL
+                UPDATE video_tasks SET state=?,stage=?,message=?,result_json=?,live_key=?,next_send=NULL,
+                download_reserved=0,download_pending=FALSE
                 WHERE task_id=? AND attempts=? AND state IN ('QUEUED','PROCESSING')
                 """, state, failed ? "FAILED" : "COMPLETED", failed ? bounded(error) : bounded(outcome.message()),
                 failed ? null : encode(outcome.value()), failed ? null : task.key(), task.id(), task.attempts()) == 1;

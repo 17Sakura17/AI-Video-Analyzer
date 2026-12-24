@@ -2,6 +2,8 @@ package com.example.server.dto;
 
 public enum TaskStage {
     QUEUED,
+    WAITING_DOWNLOAD,
+    DOWNLOAD_SAVING,
     CONSUMING,
     VIDEO_CONTEXT,
     CONTEXT_COMPLETED,

@@ -16,16 +16,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
+import com.example.server.task.DownloadLimits;
+import com.example.server.task.DownloadTraffic.Meter;
+import com.example.server.task.TaskRunner;
 
 @Component
 public class YtDlpUtils {
 
     private static final Logger log = LoggerFactory.getLogger(YtDlpUtils.class);
 
-    /** yt-dlp 的进度行，形如 {@code [download]  58.1% of   11.17MiB at  164KiB/s ETA 00:29}。 */
-    private static final Pattern DOWNLOAD_PROGRESS = Pattern.compile("^\\[download]\\s+[\\d.]+% of ");
+    private static final long FILE_LIMIT = 2048L * 1024 * 1024;
 
     private final String ytDlpPath;
     private final String ffmpegDir;
@@ -48,16 +48,16 @@ public class YtDlpUtils {
         this.youtubeProxy = youtubeProxy == null ? "" : youtubeProxy.trim();
     }
 
-    public File downloadVideo(String url) throws Exception {
+    public File downloadVideo(String url, Meter meter) throws Exception {
         validatePublicHttpUrl(url);
         Path outputPath = Path.of(System.getProperty("java.io.tmpdir"), UUID.randomUUID() + ".mp4");
         List<String> command = downloadCommand(url, outputPath);
-        return runDownload(url, outputPath, command);
+        return runDownload(url, outputPath, command, meter);
     }
 
     public record Download(File file, BilibiliMetadata metadata) {}
 
-    public Download downloadBilibili(String url) throws Exception {
+    public Download downloadBilibili(String url, Meter meter) throws Exception {
         if (!BilibiliMetadata.supports(url)) throw new IllegalArgumentException("请提供 B 站单视频链接");
         validatePublicHttpUrl(url);
         Path output = Path.of(System.getProperty("java.io.tmpdir"), UUID.randomUUID() + ".mp4");
@@ -65,7 +65,7 @@ public class YtDlpUtils {
         try {
             var command = downloadCommand(url, output);
             command.addAll(1, metadataArgs(json));
-            File file = runDownload(url, output, command);
+            File file = runDownload(url, output, command, meter);
             BilibiliMetadata metadata = null;
             try {
                 if (Files.size(json) <= 256 * 1024)
@@ -112,6 +112,8 @@ public class YtDlpUtils {
     List<String> downloadCommand(String url, Path outputPath) {
         List<String> command = new ArrayList<>();
         command.add(ytDlpPath);
+        command.addAll(List.of("--ignore-config", "--no-plugin-dirs", "--newline", "--progress",
+                "--no-colors", "--progress-template", DownloadProgress.TEMPLATE));
         if (YouTubeLink.parse(url) != null) {
             // yt-dlp 默认仅启用 Deno，即使 Node 已在 Java 进程的 PATH 中。
             command.add("--js-runtimes");
@@ -163,40 +165,62 @@ public class YtDlpUtils {
         return command;
     }
 
-    private File runDownload(String url, Path outputPath, List<String> command) throws Exception {
-        Path logPath = Files.createTempFile("yt-dlp-", ".log");
+    File runDownload(String url, Path outputPath, List<String> command, Meter meter) throws Exception {
+        var progress = new DownloadProgress();
         boolean keep = false;
         Process process = null;
+        Thread reader = null;
+        long remaining = meter.remaining();
+        if (remaining <= 0) throw new TaskRunner.Rejected(DownloadLimits.DAILY_LIMIT);
+        if (remaining < FILE_LIMIT) command.set(command.indexOf("--max-filesize") + 1, Long.toString(remaining));
         try {
-            process = new ProcessBuilder(command)
-                    .redirectErrorStream(true)
-                    .redirectOutput(logPath.toFile())
-                    .start();
-            if (!process.waitFor(30, TimeUnit.MINUTES)) {
-                throw new IllegalStateException("视频链接下载超时");
+            process = new ProcessBuilder(command).redirectErrorStream(true).start();
+            var input = process.inputReader(java.nio.charset.StandardCharsets.UTF_8);
+            reader = Thread.startVirtualThread(() -> {
+                try (input) {
+                    for (String line; (line = input.readLine()) != null;) progress.accept(line);
+                } catch (java.io.IOException | ArithmeticException e) { progress.readFailed = true; }
+            });
+            long started = System.nanoTime();
+            while (!process.waitFor(250, TimeUnit.MILLISECONDS)) {
+                if (System.nanoTime() - started >= TimeUnit.MINUTES.toNanos(30))
+                    throw new IllegalStateException("视频链接下载超时");
+                if (progress.readFailed) throw new IllegalStateException("下载进度读取失败");
+                meter.observe(progress.bytes(outputPath));
             }
+            reader.join(5000);
+            if (reader.isAlive() || progress.readFailed) throw new IllegalStateException("下载进度读取失败");
+            if (progress.sizeRejected) throw new TaskRunner.Rejected(
+                    remaining < FILE_LIMIT ? DownloadLimits.DAILY_LIMIT : "原片超出单文件大小限制");
             if (process.exitValue() != 0 || !Files.isRegularFile(outputPath) || Files.size(outputPath) == 0) {
-                String logs = Files.readString(logPath);
-                if (logs.contains("Video unavailable") || logs.contains("Private video"))
-                    throw new com.example.server.task.TaskRunner.Rejected("视频不存在或不可访问");
+                meter.observe(progress.bytes(outputPath));
+                if (progress.unavailable) throw new TaskRunner.Rejected("视频不存在或不可访问");
                 throw new IllegalStateException("yt-dlp 下载失败，退出码 " + process.exitValue());
             }
+            meter.finish(progress.bytes(outputPath));
             log.info("url_video_downloaded host={} bytes={}", URI.create(url).getHost(), Files.size(outputPath));
             keep = true;
             return outputPath.toFile();
         } finally {
-            if (process != null && process.isAlive()) {
-                process.descendants().forEach(ProcessHandle::destroyForcibly);
-                process.destroyForcibly();
-                try { process.waitFor(5, TimeUnit.SECONDS); }
-                catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+            try {
+                if (process != null && process.isAlive()) {
+                    var children = process.descendants().toList();
+                    process.destroyForcibly();
+                    children.forEach(ProcessHandle::destroyForcibly);
+                    try { process.waitFor(5, TimeUnit.SECONDS); }
+                    catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+                }
+                if (reader != null && reader.isAlive()) {
+                    try { reader.join(1000); }
+                    catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+                }
+                if (!keep) meter.stop(progress.bytes(outputPath));
+            } finally {
+                String prefix = outputPath.getFileName().toString().replaceFirst("[.]mp4$", "");
+                try (var files = Files.newDirectoryStream(outputPath.getParent(), prefix + ".*")) {
+                    for (Path file : files) if (!keep || !file.equals(outputPath)) deleteTemp(file);
+                } catch (java.io.IOException e) { log.warn("download_fragment_cleanup_failed"); }
             }
-            // Random UUID belongs exclusively to this attempt, including .part and fragment files.
-            String prefix = outputPath.getFileName().toString().replaceFirst("[.]mp4$", "");
-            try (var files = Files.newDirectoryStream(outputPath.getParent(), prefix + ".*")) {
-                for (Path file : files) if (!keep || !file.equals(outputPath)) deleteTemp(file);
-            } catch (java.io.IOException e) { log.warn("download_fragment_cleanup_failed"); }
-            deleteTemp(logPath);
         }
     }
 
@@ -270,21 +294,5 @@ public class YtDlpUtils {
             return (bytes[0] & 0xFE) == 0xFC;                                // fc00::/7 IPv6 唯一本地地址(ULA)
         }
         return false;
-    }
-
-    /**
-     * yt-dlp 的进度行用 \r 原地刷新，一个百兆视频能刷出上百行；直接截尾取错误信息会把真正的报错
-     * 整个挤出窗口（实测踩过：只剩满屏 [download] 百分比，看不到失败原因）。这里先剔除进度行再截断。
-     * 剔除后若什么都不剩，则退回原始日志，避免把全部上下文也一起丢掉。
-     */
-    private String recentLogs(String logs) {
-        String cleaned = logs.lines()
-                .filter(line -> !DOWNLOAD_PROGRESS.matcher(line.trim()).find())
-                .collect(Collectors.joining("\n"));
-        return tail(cleaned.isBlank() ? logs : cleaned, 2_000);
-    }
-
-    private String tail(String value, int maxLength) {
-        return value.length() <= maxLength ? value : value.substring(value.length() - maxLength);
     }
 }

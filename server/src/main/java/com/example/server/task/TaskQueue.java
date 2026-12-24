@@ -47,6 +47,18 @@ public class TaskQueue {
     }
 
     public VideoTask submit(VideoTask task, Long singleMedia, String goal, Runnable quota) {
+        return accept(task, () -> {
+            quota.run();
+            store.insert(task, singleMedia, goal);
+        });
+    }
+
+    public VideoTask submitImport(VideoTask task, Runnable transactionalInsert) {
+        if (task.kind() != VideoTask.Kind.IMPORT) throw new IllegalArgumentException("需要导入任务");
+        return accept(task, transactionalInsert);
+    }
+
+    private VideoTask accept(VideoTask task, Runnable insert) {
         VideoTask prior = store.live(task.key());
         if (prior != null) return prior;
         // Short reservation covers admission. SQL also owns a unique key across Redis restarts.
@@ -56,8 +68,7 @@ public class TaskQueue {
                 try {
                     prior = store.live(task.key());
                     if (prior != null) return prior;
-                    quota.run();
-                    store.insert(task, singleMedia, goal);
+                    insert.run();
                     inserted = true;
                 } catch (DuplicateKeyException raced) {
                     prior = store.live(task.key());
@@ -107,6 +118,14 @@ public class TaskQueue {
     void release(VideoTask task) {
         try { redis.execute(RELEASE, List.of(task.activeKey()), task.id()); }
         catch (RuntimeException e) { log.warn("task_reservation_release_failed id={}", task.id()); }
+    }
+
+    void defer(VideoTask task, int seconds) {
+        String message = "正在排队等待下载，系统会自动继续";
+        if (store.defer(task, seconds, message)) {
+            extend(task);
+            events.publishTask(task.id(), store.get(task.id()).event());
+        }
     }
 
     public void progress(VideoTask task, TaskStage stage, String message) {

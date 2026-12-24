@@ -1,6 +1,7 @@
 package com.example.server.source;
 
 import com.example.server.entity.MediaFile;
+import com.example.server.task.DownloadTraffic;
 import com.example.server.service.VideoImportDispatchService;
 import com.example.server.task.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -31,6 +32,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class OnlineSourceServiceTest {
+    private final DownloadTraffic.Meter meter = mock(DownloadTraffic.Meter.class);
     private final OnlineSourceStore store = mock(OnlineSourceStore.class);
     private final MediaService media = mock(MediaService.class);
     private final YouTubeClient youtube = mock(YouTubeClient.class);
@@ -73,7 +75,7 @@ class OnlineSourceServiceTest {
         });
         var downloader = mock(YtDlpUtils.class);
         var file = Files.createFile(dir.resolve("clip.mp4")).toFile();
-        when(downloader.downloadVideo("https://www.youtube.com/watch?v=" + link.videoId())).thenAnswer(call -> {
+        when(downloader.downloadVideo("https://www.youtube.com/watch?v=" + link.videoId(), meter)).thenAnswer(call -> {
             verify(store).register(7L, link);
             downloading.countDown();
             assertTrue(collecting.await(5, TimeUnit.SECONDS));
@@ -89,9 +91,11 @@ class OnlineSourceServiceTest {
             var ingest = new MediaIngestService(minio, downloader, media, sources, new YouTubeScope(""), true, "");
             when(minio.available("stored")).thenReturn(true);
             var tasks = new TaskStore(null, new ObjectMapper());
-            var worker = new VideoImportDispatchService(ingest, sources, tasks, mock(TaskQueue.class), null, null);
+            var traffic = mock(DownloadTraffic.class);
+            when(traffic.open(any())).thenReturn(meter);
+            var worker = new VideoImportDispatchService(ingest, sources, tasks, mock(TaskQueue.class), null, traffic, null);
             var task = tasks.create(VideoTask.Kind.IMPORT, 2, "key",
-                    new VideoImportDispatchService.Request(link, VideoImportDispatchService.Type.ORIGINAL, true));
+                    new VideoImportDispatchService.Request(link, VideoImportDispatchService.Type.ORIGINAL, true, true, null));
             var outcome = worker.execute(task);
             assertEquals(7L, outcome.value());
             assertTrue(outcome.partial());
@@ -123,9 +127,9 @@ class OnlineSourceServiceTest {
         var downloader = mock(YtDlpUtils.class);
         var minio = mock(MinioUtils.class);
         var file = Files.createFile(dir.resolve("clip.mp4")).toFile();
-        when(downloader.downloadVideo(anyString())).thenThrow(new IllegalStateException("HTTP Error 403")).thenReturn(file);
+        when(downloader.downloadVideo(anyString(), eq(meter))).thenThrow(new IllegalStateException("HTTP Error 403")).thenReturn(file);
         var ingest = new MediaIngestService(minio, downloader, media, service, new YouTubeScope(""), true, "");
-        assertThrows(IllegalStateException.class, () -> ingest.obtainOriginal(2L,link,ref));
+        assertThrows(IllegalStateException.class, () -> ingest.obtainOriginal(2L, link, ref, meter));
         assertEquals("REFERENCE", ref.getStatus());
         verify(progress).set(eq("FAILED"), any(Duration.class));
         when(progress.get()).thenReturn("FAILED");
@@ -139,10 +143,10 @@ class OnlineSourceServiceTest {
         when(minio.uploadLocalFile(file)).thenReturn("stored");
         when(minio.available("stored")).thenReturn(true);
         when(store.completeReference(7, 2, link.videoId(), "WEB_clip.mp4", "stored", "hash")).thenReturn(true);
-        assertSame(ref, ingest.obtainOriginal(2L, link, ref));
+        assertSame(ref, ingest.obtainOriginal(2L, link, ref, meter));
         assertEquals("COMPLETED", service.read(7L, 2L, 0, 1).downloadStatus());
-        assertSame(ref, ingest.obtainOriginal(2L, link, ref));
-        verify(downloader, times(2)).downloadVideo(anyString());
+        assertSame(ref, ingest.obtainOriginal(2L, link, ref, meter));
+        verify(downloader, times(2)).downloadVideo(anyString(), eq(meter));
         verify(store, never()).begin(anyLong(), anyLong(), anyBoolean());
         verifyNoInteractions(youtube);
     }
@@ -173,7 +177,7 @@ class OnlineSourceServiceTest {
         var ingest = new MediaIngestService(minio, downloader, media, sources, new YouTubeScope(""), false, "");
         var lock = mock(RLock.class);
         assertFalse(ingest.mayObtain(2L,link));
-        assertThrows(TaskRunner.Rejected.class, () -> ingest.obtainOriginal(2L,link,null));
+        assertThrows(TaskRunner.Rejected.class, () -> ingest.obtainOriginal(2L, link, null, meter));
         verifyNoInteractions(downloader, minio);
         var file = new MockMultipartFile("file", "local.mp4", "video/mp4", new byte[]{1});
         when(media.normalizeVideoFilename("local.mp4")).thenReturn("local.mp4");
@@ -190,11 +194,11 @@ class OnlineSourceServiceTest {
         var minio = mock(MinioUtils.class);
         var file = Files.createFile(dir.resolve("other.mp4")).toFile();
         String url = "https://vimeo.com/1234";
-        when(downloader.downloadVideo(url)).thenReturn(file);
+        when(downloader.downloadVideo(url, meter)).thenReturn(file);
         when(media.calculateMd5(file)).thenReturn("hash");
         when(minio.uploadLocalFile(file)).thenReturn("stored");
-        new MediaIngestService(minio, downloader, media, service, new YouTubeScope(""), false, "").ingestUrl(url, 2L);
-        verify(media).saveUploadedMedia("WEB_other.mp4", "stored", 2L, "hash");
+        new MediaIngestService(minio, downloader, media, service, new YouTubeScope(""), false, "").ingestUrl(url, 2L, meter, "fixture");
+        verify(media).saveUploadedMedia("WEB_other.mp4", "stored", 2L, "hash", "url-fixture");
         verifyNoInteractions(store, youtube);
     }
 
@@ -225,10 +229,10 @@ class OnlineSourceServiceTest {
         when(store.completeReference(7, 2, link.videoId(), "source.mp4", "copy", "hash")).thenReturn(true);
         var ingest = new MediaIngestService(minio, downloader, media, service, new YouTubeScope(""), false,
                 "2:" + link.videoId() + ":3");
-        assertSame(ref, ingest.obtainOriginal(2L, link, ref));
+        assertSame(ref, ingest.obtainOriginal(2L, link, ref, meter));
         assertEquals("COMPLETED", ref.getStatus());
         assertEquals("copy", ref.getFilePath());
-        assertSame(ref, ingest.obtainOriginal(2L, link, ref));
+        assertSame(ref, ingest.obtainOriginal(2L, link, ref, meter));
         verify(minio, times(1)).copyVideo("source");
         verify(minio, times(1)).available("copy");
         verifyNoInteractions(youtube, downloader);
@@ -244,7 +248,7 @@ class OnlineSourceServiceTest {
         when(media.requireOwnedMedia(3L, 2L)).thenThrow(new SecurityException());
         var ingest = new MediaIngestService(minio, null, media, service, new YouTubeScope(""), false,
                 "2:" + link.videoId() + ":3");
-        assertThrows(SecurityException.class, () -> ingest.obtainOriginal(2L,link,null));
+        assertThrows(SecurityException.class, () -> ingest.obtainOriginal(2L, link, null, meter));
         verifyNoInteractions(minio, youtube);
     }
 
@@ -263,12 +267,12 @@ class OnlineSourceServiceTest {
                 new OnlineSourceStore.Existing(7, "PENDING", null, System.currentTimeMillis()));
         when(media.requireOwnedEntry(7L, 2L)).thenReturn(ref);
         var file = Files.createFile(dir.resolve("test.mp4")).toFile();
-        when(downloader.downloadVideo("https://www.youtube.com/watch?v=" + link.videoId())).thenReturn(file);
+        when(downloader.downloadVideo("https://www.youtube.com/watch?v=" + link.videoId(), meter)).thenReturn(file);
         when(media.calculateMd5(file)).thenReturn("hash");
         when(media.normalizeVideoFilename("WEB_test.mp4")).thenReturn("WEB_test.mp4");
         when(minio.uploadLocalFile(file)).thenReturn("uploaded");
         var ingest = new MediaIngestService(minio, downloader, media, service, new YouTubeScope(""), true, "");
-        assertThrows(IllegalStateException.class, () -> ingest.obtainOriginal(2L,link,ref));
+        assertThrows(IllegalStateException.class, () -> ingest.obtainOriginal(2L, link, ref, meter));
         verify(store).completeReference(7, 2, link.videoId(), "WEB_test.mp4", "uploaded", "hash");
         verify(minio).removeFile("uploaded");
         verifyNoInteractions(youtube);
@@ -284,11 +288,11 @@ class OnlineSourceServiceTest {
         var tasks = new TaskStore(null,new ObjectMapper());
         var ingest = mock(MediaIngestService.class);
         when(ingest.mayObtain(2L,link)).thenReturn(true);
-        var worker = new VideoImportDispatchService(ingest,failing,tasks,null,null,null);
+        var worker = new VideoImportDispatchService(ingest,failing,tasks,null,null,null,null);
         var task = tasks.create(VideoTask.Kind.IMPORT, 2, "key",
-                new VideoImportDispatchService.Request(link,VideoImportDispatchService.Type.ORIGINAL,true));
+                new VideoImportDispatchService.Request(link,VideoImportDispatchService.Type.ORIGINAL,true,true,null));
         assertThrows(IllegalStateException.class, () -> worker.execute(task));
-        verify(ingest,never()).obtainOriginal(anyLong(),any(),any());
+        verify(ingest,never()).obtainOriginal(anyLong(),any(),any(),any());
         verifyNoInteractions(youtube);
     }
 }

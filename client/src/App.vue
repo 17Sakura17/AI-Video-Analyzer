@@ -144,6 +144,11 @@
                 <div v-if="uploadAbort" class="busy-actions">
                   <button type="button" @click="cancelUpload">取消上传</button>
                 </div>
+                <div v-else-if="downloadTask" class="busy-actions">
+                  <button type="button" :disabled="cancellingDownload" @click="cancelDownload">
+                    {{ cancellingDownload ? '正在取消…' : '取消下载' }}
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -853,7 +858,7 @@ import Glyph from './Glyph.vue'
 import ComparisonDemo from './ComparisonDemo.vue'
 import ExampleNav from './ExampleNav.vue'
 import EvidenceSearch from './EvidenceSearch.vue'
-import { waitForImport } from './importTask.js'
+import { waitForImport, cancelImport, importMessage } from './importTask.js'
 import { computed, nextTick, ref, watch, onMounted, onUnmounted } from 'vue'
 import { apiRequest, captureAuthSession, clearAuthToken, hasAuthToken, setAuthToken } from './api'
 import {
@@ -910,6 +915,8 @@ const messageIsError = ref(false)
 const uploading = ref(false)
 const uploadProgress = ref({ label: '准备上传', filename: '', percent: null, detail: '', warning: '' })
 const uploadAbort = ref(null)
+const downloadTask = ref(null)
+const cancellingDownload = ref(false)
 const resumableFile = ref(null)
 const resumableChunks = ref({ done: 0, total: 0 })
 const list = ref([])
@@ -1194,6 +1201,21 @@ const discardResumableUpload = () => {
   showMsg('已清除保留的上传进度，下次将从头开始')
 }
 
+const cancelDownload = async () => {
+  const id = downloadTask.value
+  if (!id || cancellingDownload.value) return
+  cancellingDownload.value = true
+  try {
+    await cancelImport(id)
+    // Only the authoritative task status ends the SSE/polling subscription.
+    if (downloadTask.value === id) downloadTask.value = null
+  } catch (error) {
+    if (downloadTask.value === id) uploadProgress.value.warning = error.message
+  } finally {
+    if (downloadTask.value === id || !downloadTask.value) cancellingDownload.value = false
+  }
+}
+
 const handleUrlUpload = async () => {
   const normalizedUrl = videoUrl.value.trim()
   if (!normalizedUrl) return
@@ -1230,7 +1252,7 @@ const handleUrlUpload = async () => {
     percent: null,
     detail: /(^|\.)(bilibili\.com|b23\.tv)$/i.test(parsedUrl.hostname)
       ? '正在导入 B 站视频，评论采集状态可在资料库查看'
-      : 'YouTube 资料独立采集，已获准的原片会同时下载',
+      : '正在检查已有原片和下载额度，平台资料独立采集',
     warning: ''
   }
   messageIsError.value = false
@@ -1247,8 +1269,12 @@ const handleUrlUpload = async () => {
     if (!res.ok) throw new Error(await res.text())
     const receipt = await res.json()
     if (!isCurrentUpload()) return
+    downloadTask.value = receipt.cancellable ? receipt.importTaskId : null
     const uploadedMedia = receipt.importTaskId
-      ? await waitForImport(receipt, taskStreams, isCurrentUpload, message => { uploadProgress.value.detail = message })
+      ? await waitForImport(receipt, taskStreams, isCurrentUpload, (message, canCancel) => {
+          uploadProgress.value.detail = message
+          if (canCancel === false) downloadTask.value = null
+        })
       : receipt.media || receipt
     if (!isCurrentUpload()) return
 
@@ -1264,11 +1290,13 @@ const handleUrlUpload = async () => {
   } catch (error) {
     console.error(error)
     if (!isCurrentUpload()) return
-    let errMsg = error.message
-    if (errMsg.includes("Unsupported URL")) errMsg = "不支持该平台链接"
-    showMsg('❌ 解析失败: ' + errMsg, true)
+    showMsg(importMessage(error.message), error.message !== '下载已取消')
   } finally {
-    if (isCurrentUpload()) uploading.value = false
+    if (isCurrentUpload()) {
+      downloadTask.value = null
+      cancellingDownload.value = false
+      uploading.value = false
+    }
   }
 }
 
@@ -1651,6 +1679,8 @@ const handleAuth = async () => {
 }
 /** 退出与登录失效走同一套清理，避免两处漏掉不同的字段。 */
 const resetSessionState = () => {
+  downloadTask.value = null
+  cancellingDownload.value = false
   uploadRequestVersion += 1
   listRequestVersion += 1
   authRequestVersion += 1

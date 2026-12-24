@@ -87,7 +87,14 @@ public class MediaController {
                                           @RequestAttribute(AuthService.REQUEST_USER_ID) Long userId) throws Exception {
         var link = YouTubeLink.parse(url.strip());
         if (link != null) return Result.ok(imports.submit(userId, link, importType));
-        return Result.ok(MediaSummary.from(mediaIngestService.ingestUrl(url, userId)));
+        return Result.ok(imports.submitUrl(userId, url));
+    }
+
+    @DeleteMapping("/imports/{id}")
+    public Result<Void> cancelDownload(@PathVariable String id,
+            @RequestAttribute(AuthService.REQUEST_USER_ID) Long userId) {
+        imports.cancel(userId, id);
+        return Result.ok();
     }
 
     @GetMapping("/imports/{id}")

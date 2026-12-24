@@ -65,6 +65,7 @@ class TaskInfrastructureIT {
         var redisson = mock(RedissonClient.class);
         var lock = mock(RLock.class);
         when(redisson.getLock(anyString())).thenReturn(lock);
+        when(lock.tryLock()).thenReturn(true);
         when(lock.isHeldByCurrentThread()).thenReturn(true);
         var runner = new TaskRunner(store, queue, redisson);
         var runs = new AtomicInteger();

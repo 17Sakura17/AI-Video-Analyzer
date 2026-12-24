@@ -17,6 +17,7 @@ import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 import com.example.server.task.TaskRunner;
+import com.example.server.task.DownloadTraffic.Meter;
 
 @Service
 public class MediaIngestService {
@@ -67,7 +68,7 @@ public class MediaIngestService {
         return mediaService.saveUploadedMedia(filename, fileUrl, userId, md5);
     }
 
-    public MediaFile ingestUrl(String url, Long userId) throws Exception {
+    public String validateUrl(String url) {
         if (url == null || url.isBlank()) throw new IllegalArgumentException("视频链接不能为空");
         url = url.trim();
         if (BilibiliMetadata.isPlatform(url)) {
@@ -75,7 +76,31 @@ public class MediaIngestService {
             if (!BilibiliMetadata.supports(url)) throw new IllegalArgumentException("请提供 B 站单视频链接");
         }
         if (YouTubeLink.parse(url) != null) throw new IllegalArgumentException("YouTube 请使用异步导入");
-        return download(url, userId, null, null);
+        var parsed = okhttp3.HttpUrl.parse(url);
+        if (url.length() > 4096 || parsed == null || !parsed.username().isEmpty() || !parsed.password().isEmpty())
+            throw new IllegalArgumentException("请提供有效的公开视频链接");
+        return parsed.newBuilder().fragment(null).build().toString();
+    }
+
+    // Separate namespace from chunk upload UUIDs. Survives a crash between media insert and task completion.
+    private String importReceipt(String taskId) {
+        return "url-" + taskId.replace("-", "");
+    }
+
+    public MediaFile savedImport(long user, String taskId) {
+        return mediaService.findCompletedUpload(user, importReceipt(taskId));
+    }
+
+    public MediaFile ingestUrl(String url, Long userId, Meter meter, String taskId) throws Exception {
+        return download(validateUrl(url), userId, null, null, meter, importReceipt(taskId));
+    }
+
+    MediaFile imported(long id, long user) {
+        return mediaService.requireOwnedMedia(id, user);
+    }
+
+    public boolean mapped(long user, YouTubeLink link) {
+        return originals.containsKey(new VideoKey(user, link.videoId()));
     }
 
     public boolean playable(MediaFile file) {
@@ -84,11 +109,11 @@ public class MediaIngestService {
     }
 
     public boolean mayObtain(long user, YouTubeLink link) {
-        return originals.containsKey(new VideoKey(user, link.videoId()))
+        return mapped(user, link)
                 || scope.mayDownload(youtubeDownloadApproved, user, link.videoId(), System.currentTimeMillis());
     }
 
-    public MediaFile obtainOriginal(long userId, YouTubeLink link, MediaFile target) throws Exception {
+    public MediaFile obtainOriginal(long userId, YouTubeLink link, MediaFile target, Meter meter) throws Exception {
         if (playable(target)) return target;
         Long originalId = originals.get(new VideoKey(userId, link.videoId()));
         if (originalId != null) {
@@ -99,7 +124,7 @@ public class MediaIngestService {
         }
         if (!scope.mayDownload(youtubeDownloadApproved, userId, link.videoId(), System.currentTimeMillis()))
             throw new TaskRunner.Rejected("未获原片下载授权");
-        return download("https://www.youtube.com/watch?v=" + link.videoId(), userId, link, target);
+        return download("https://www.youtube.com/watch?v=" + link.videoId(), userId, link, target, meter, null);
     }
 
     private MediaFile complete(MediaFile target, YouTubeLink link, String name, String path, String hash) {
@@ -112,7 +137,8 @@ public class MediaIngestService {
         }
     }
 
-    private MediaFile download(String url, Long userId, YouTubeLink link, MediaFile existing) throws Exception {
+    private MediaFile download(String url, Long userId, YouTubeLink link, MediaFile existing, Meter meter, String receipt) throws Exception {
+        if (meter == null) throw new TaskRunner.Rejected("原片状态已变更，请重新提交下载");
         BilibiliMetadata metadata = null;
         File tempFile = null;
         String md5;
@@ -122,11 +148,11 @@ public class MediaIngestService {
         try {
             // Bind the download to the same canonical ID used by videos.list and commentThreads.list.
             if (BilibiliMetadata.supports(url)) {
-                var download = ytDlpUtils.downloadBilibili(url);
+                var download = ytDlpUtils.downloadBilibili(url, meter);
                 tempFile = download.file();
                 metadata = download.metadata();
             } else {
-                tempFile = ytDlpUtils.downloadVideo(url);
+                tempFile = ytDlpUtils.downloadVideo(url, meter);
             }
             md5 = mediaService.calculateMd5(tempFile);
             name = "WEB_" + tempFile.getName();
@@ -153,7 +179,7 @@ public class MediaIngestService {
                 throw failure;
             }
         }
-        MediaFile file = mediaService.saveUploadedMedia(name, fileUrl, userId, md5);
+        MediaFile file = mediaService.saveUploadedMedia(name, fileUrl, userId, md5, receipt);
         if (metadata != null) sources.attachBilibili(file, url, metadata);
         return file;
     }

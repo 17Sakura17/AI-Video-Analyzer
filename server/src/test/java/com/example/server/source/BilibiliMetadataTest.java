@@ -1,6 +1,7 @@
 package com.example.server.source;
 
 import com.example.server.entity.MediaFile;
+import com.example.server.task.DownloadTraffic;
 import com.example.server.service.MediaIngestService;
 import com.example.server.service.MediaService;
 import com.example.server.utils.MinioUtils;
@@ -18,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class BilibiliMetadataTest {
+    private final DownloadTraffic.Meter meter = mock(DownloadTraffic.Meter.class);
     private static final String LINK = "https://www.bilibili.com/video/BV1Fb4111732/?p=2";
     private static final String INFO = """
             {"extractor_key":"BiliBili","id":"BV1Fb4111732_p2","title":"分集","description":"简介","uploader":"作者","timestamp":1700000000,"_old_archive_ids":["bilibili 123_part2"]}
@@ -51,7 +53,7 @@ class BilibiliMetadataTest {
         var redis = mock(RedissonClient.class);
         var sources = new OnlineSourceService(store, youtube, Runnable::run, media, null, null, redis, bili, downloader, mock(com.example.server.task.RequestQuota.class));
         var ingest = new MediaIngestService(minio, downloader, media, sources, new YouTubeScope(""), false, "");
-        assertThrows(IllegalArgumentException.class, () -> ingest.ingestUrl(LINK, 2L));
+        assertThrows(IllegalArgumentException.class, () -> ingest.ingestUrl(LINK, 2L, meter, "fixture"));
         verifyNoInteractions(downloader);
         ReflectionTestUtils.setField(ingest, "bilibiliApproved", true);
         ReflectionTestUtils.setField(sources, "bilibiliApproved", true);
@@ -60,15 +62,15 @@ class BilibiliMetadataTest {
         saved.setUserId(2L);
         var info = BilibiliMetadata.parse(LINK, INFO);
         var file = Files.createFile(dir.resolve("clip.mp4")).toFile();
-        when(downloader.downloadBilibili(LINK)).thenReturn(new YtDlpUtils.Download(file, info));
+        when(downloader.downloadBilibili(LINK, meter)).thenReturn(new YtDlpUtils.Download(file, info));
         when(media.calculateMd5(file)).thenReturn("hash");
         when(minio.uploadLocalFile(file)).thenReturn("stored");
-        when(media.saveUploadedMedia("WEB_clip.mp4", "stored", 2L, "hash")).thenReturn(saved);
+        when(media.saveUploadedMedia("WEB_clip.mp4", "stored", 2L, "hash", "url-fixture")).thenReturn(saved);
         when(store.begin(eq(7L), anyLong(), eq(true))).thenReturn(true);
         when(store.saveVideo(eq(7L), anyLong(), eq(info.video()))).thenReturn(true);
         when(bili.comments("123")).thenThrow(new IllegalStateException())
                 .thenReturn(new YouTubeClient.Comments("EMPTY", List.of()));
-        assertSame(saved, ingest.ingestUrl(LINK, 2L));
+        assertSame(saved, ingest.ingestUrl(LINK, 2L, meter, "fixture"));
         assertEquals("BILIBILI", saved.getSourcePlatform());
         verify(store).register(7, "BILIBILI", info.videoId(), LINK);
         verify(store).finish(eq(7L), anyLong(), eq("OK"), eq(new YouTubeClient.Comments("FAILED", List.of())));

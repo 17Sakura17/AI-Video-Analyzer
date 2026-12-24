@@ -30,6 +30,6 @@ class YtDlpUtilsTest {
         assertFalse(args.contains("--proxy"));
         assertTrue(args.contains("--cookies"));
         assertFalse(args.contains("--cookies-from-browser"));
-        assertThrows(IllegalArgumentException.class, () -> tool.downloadVideo("http://127.0.0.1/test.mp4"));
+        assertThrows(IllegalArgumentException.class, () -> tool.downloadVideo("http://127.0.0.1/test.mp4", null));
     }
 }

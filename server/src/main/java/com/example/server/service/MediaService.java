@@ -95,7 +95,7 @@ public class MediaService {
                 .eq("user_id", userId).eq("upload_id", uploadId).eq("status", "COMPLETED"));
     }
 
-    MediaFile saveUploadedMedia(String filename, String fileUrl, Long userId, String md5, String uploadId) {
+    public MediaFile saveUploadedMedia(String filename, String fileUrl, Long userId, String md5, String uploadId) {
         MediaFile mediaFile = new MediaFile();
         mediaFile.setFilename(normalizeVideoFilename(filename));
         mediaFile.setFilePath(fileUrl);

@@ -19,7 +19,14 @@ public class TaskRunner {
     private final TaskQueue queue;
     private final RedissonClient locks;
 
+    public interface Permit extends AutoCloseable {
+        Permit FREE = () -> {};
+        @Override void close();
+    }
+
     public interface Handler {
+        default Permit tryPermit(VideoTask task) { return Permit.FREE; }
+        default int deferSeconds() { return 5; }
         Outcome execute(VideoTask task) throws Exception;
         default void failed(VideoTask task, Throwable error) {}
         default boolean reusable(VideoTask task) { return true; }
@@ -43,7 +50,15 @@ public class TaskRunner {
         if (before.kind() != kind || !before.key().equals(msg.taskKey())) return;
         var lock = locks.getLock(handler.lockKey(before));
         try {
-            lock.lockInterruptibly();
+            if (kind == Kind.IMPORT) {
+                if (!lock.tryLock()) {
+                    // A different import type can hold the same video lock. Never requeue a running duplicate.
+                    if (before.event().state() == TaskStatus.State.QUEUED
+                            || before.event().stage() == TaskStage.RETRYING)
+                        queue.defer(before, handler.deferSeconds());
+                    return;
+                }
+            } else lock.lockInterruptibly();
             try {
                 var task = store.get(msg.taskId());
                 if (task.terminal()) {
@@ -55,22 +70,29 @@ public class TaskRunner {
                     fail(task, handler, new IllegalStateException("执行中断，重试已耗尽"));
                     return;
                 }
-                if (!store.begin(task.id(), task.attempts() + 1)) return;
-                task = store.get(task.id());
-                queue.extend(task);
-                Outcome result;
-                try {
-                    result = handler.execute(task);
-                } catch (Exception error) {
-                    if (task.attempts() >= maxAttempts || permanent(error)) {
-                        fail(task, handler, error);
+                try (Permit permit = kind == Kind.IMPORT ? handler.tryPermit(task) : Permit.FREE) {
+                    if (permit == null) {
+                        queue.defer(task, handler.deferSeconds());
                         return;
                     }
-                    queue.progress(task, TaskStage.RETRYING, "执行遇到临时错误，等待重试");
-                    throw new IllegalStateException("任务等待重试 " + task.id(), error);
+                    if (!store.begin(task.id(), task.attempts() + 1)) return;
+                    task = store.get(task.id());
+                    if (task.terminal()) return;
+                    queue.extend(task);
+                    Outcome result;
+                    try {
+                        result = handler.execute(task);
+                    } catch (Exception error) {
+                        if (task.attempts() >= maxAttempts || permanent(error)) {
+                            fail(task, handler, error);
+                            return;
+                        }
+                        queue.progress(task, TaskStage.RETRYING, "执行遇到临时错误，等待重试");
+                        throw new IllegalStateException("任务等待重试 " + task.id(), error);
+                    }
+                    if (lock.isHeldByCurrentThread() && store.finish(task, result, null))
+                        queue.completed(store.get(task.id()));
                 }
-                if (lock.isHeldByCurrentThread() && store.finish(task, result, null))
-                    queue.completed(store.get(task.id()));
             } finally {
                 if (lock.isHeldByCurrentThread()) lock.unlock();
             }
