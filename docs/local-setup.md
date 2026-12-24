@@ -8,6 +8,8 @@
 
 Windows 本地脚本使用 `Start-AI-Video-Analyzer.cmd` 和 `Stop-AI-Video-Analyzer.cmd`。使用前先按[本机部署说明](windows-local.md)核对环境和端口。已有工具目录可以通过系统环境变量 `AI_VIDEO_ANALYZER_TOOLS` 指定，已有 MinIO 镜像可以通过 `.env` 中的 `AI_VIDEO_ANALYZER_MINIO_IMAGE` 指定。
 
+**在线导入升级**　后端启动时通过 Flyway 应用 V10。先停止旧版消费者，所有实例使用相同的下载配置。前端与扩展需能处理异步导入回执。七个环境变量、默认值及验证步骤见[下载治理说明](download-governance.md)。
+
 ### 环境要求
 
 | 组件 | 要求 | 说明 |

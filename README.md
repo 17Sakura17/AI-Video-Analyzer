@@ -41,7 +41,7 @@
 
 - **分片上传与续传** — 浏览器按 5 MiB 分片。后端将分片写入 MinIO，再用 Redis 记录已完成的序号。恢复上传时只补缺失的分片。
 - **合并防重** — [合并服务](server/src/main/java/com/example/server/service/ChunkUploadService.java)按上传 ID 加锁。即使合并成功后响应丢失，也能按用户和上传 ID 从数据库找回已有视频。
-- **YouTube 异步导入** — [导入任务](server/src/main/java/com/example/server/service/VideoImportDispatchService.java)将原片获取与平台资料采集分开处理。未获原片授权时，可仅导入链接和可用的平台资料。
+- **在线异步导入** — [导入任务](server/src/main/java/com/example/server/service/VideoImportDispatchService.java)将原片获取与平台资料采集分开处理。YouTube 未获原片授权时，可仅导入链接和可用的平台资料。普通链接也经导入队列处理，下载排队或传输时可取消。
 - **任务进度追踪** — 导入与分析分别使用独立的 RocketMQ 主题。前端通过 SSE 接收进度，连接中断后可按任务 ID 回查状态。
 
 ### 🧩 多模态解析与多源信息融合
@@ -86,7 +86,8 @@
 
 - **提交去重与消费互斥** — [任务队列](server/src/main/java/com/example/server/task/TaskQueue.java)用 Redis 短时占位和数据库唯一约束处理并发提交，重复请求复用进行中的任务 ID。消费者用 Redisson 分布式锁防止同一任务并发执行。
 - **消息补投与阶段恢复** — 先保存任务再发送消息。未收到发送确认时，后台按原任务 ID 补投。[阶段结果](server/src/main/java/com/example/server/task/TaskStages.java)写入 MySQL，Redis 缓存失效后仍能从数据库恢复。
-- **采集与分析分开限流** — [Redis Lua 令牌桶](server/src/main/resources/quota.lua)对分析请求同时检查用户和全局额度，平台采集按平台和用户独立计量。
+- **独立配额** — [Redis Lua 令牌桶](server/src/main/resources/quota.lua)分别控制原片下载、平台采集和分析。复用视频、只查资料或队列重投时不扣新的下载令牌。
+- **[在线视频下载限流与资源治理](docs/download-governance.md)** — 每人默认可突发提交 3 个下载，之后每 20 秒恢复 1 个。每人同时下载 1 个，未完成任务最多 3 个，系统合计最多 30 个。按北京时间自然日计量，每人默认 5 GB。
 - **共享模型预算** — 同一次知识库任务执行中，路由、逐片分析和汇总共用[调用预算](server/src/main/java/com/example/server/service/LibraryBudget.java)。每次模型请求前预留调用次数与预计 Token 用量，应用层重试同样计入，命中缓存不扣减。
 
 ## 系统架构
@@ -97,7 +98,8 @@
 flowchart TD
     UI["Web 工作台与 Chrome 扩展"] --> API["Spring Boot API"]
     API -->|本地上传| U["分片合并"]
-    API -->|导入主题| I["YouTube 导入"]
+    API -->|在线链接| D["检查复用、积压和独立配额"]
+    D -->|导入主题| I["按用户限制并发，逐次结算下载流量"]
     API -->|分析主题| A["分析任务"]
     U --> M["视频资料库"]
     I --> M
@@ -133,6 +135,8 @@ flowchart TD
 | 异步处理 | RocketMQ 分发导入和分析任务，Redis 协调任务、缓存和配额，SSE 推送进度 |
 
 ## 测试与验证
+
+**下载治理**　两个 Redisson 客户端争用同一组 MySQL 和 Redis。单用户 12 次并发提交受理 3 次，随后 37 个不同用户再提交 37 次，系统共受理 30 个。另用真实 RocketMQ 验证失败重投，用本地短片验证 yt-dlp。见[执行流程、统计口径和复现命令](docs/download-governance.md)。
 
 以下结果来自[隔离环境联调记录](docs/refactor-report-2026-12-19.md#端到端联调与模拟边界)。测试使用真实 RocketMQ、MySQL、Redis、MinIO、Qdrant、FFmpeg 和 Tesseract，ASR、Embedding 与大模型使用本地模拟接口。
 
