@@ -116,9 +116,3 @@ npm run dev
 下载测试按场景使用真实中间件与受控下载器。分析故障测试使用真实 RocketMQ、MySQL、Redis、MinIO、Qdrant、FFmpeg 和 Tesseract，ASR、Embedding 与大模型由本地接口模拟。结果反映这些条件下的恢复行为。
 
 [下载测试与复现](docs/download-governance.md#隔离验证) · [分析故障注入记录](docs/refactor-report-2026-12-19.md#端到端联调与模拟边界) · [CI 配置](.github/workflows/ci.yml)
-
-## 许可与致谢
-
-本项目基于 [Xiaoc7r/DOVideo-AI](https://github.com/Xiaoc7r/DOVideo-AI) 开发，保留原作版权声明 Copyright (c) 2026 Majst 与 [MIT 许可](LICENSE)。本仓库扩展了平台资料接入、跨视频对比、下载治理和多源检索评测。
-
-两部演示短片使用本项目编写的脚本与图表，中文旁白由 [MeloTTS](https://github.com/myshell-ai/MeloTTS) 在本地合成。
