@@ -38,7 +38,7 @@ cp -n .env.example .env
 
 不要提交 `.env` 或含凭据的日志。未获授权的在线资料处理开关保持默认值。
 
-知识库检索默认[复用分钟窗口向量](architecture.md#分钟向量如何参与片段评分)。若旧版 `.env` 已写入 `LIBRARY_WINDOW_SCORING=false`，升级时会保留关闭设置。删除该行或改为 `true`，重启后端即可启用。已有窗口可直接复用，无需重建索引。
+所有两级视频检索默认[复用分钟窗口向量](architecture.md#分钟向量如何参与片段评分)。沿用原配置名 `LIBRARY_WINDOW_SCORING`。若旧版 `.env` 写有 `LIBRARY_WINDOW_SCORING=false`，知识库、单视频搜索、追问和 PEC 都会关闭复用。删除该行或改为 `true`，重启后端即可启用。已有窗口可直接复用，无需重建索引。
 
 ## 3. 准备 MinIO 镜像
 

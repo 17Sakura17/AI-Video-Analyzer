@@ -1,10 +1,10 @@
 # RAG100 分钟窗口向量复用评测
 
-知识库检索默认使用 W30。与 `800348f` 的 [RAG100 C2](../rag100/README.md) 相比，仅调整第二层片段评分。原有评测文件保持不变，另存 [W30 逐题前五名和分数](rankings.json)。
+所有两级视频检索默认使用 W30。与 `800348f` 的 [RAG100 C2](../rag100/README.md) 相比，仅调整第二层片段评分。下列指标来自知识库检索回放。原有评测文件保持不变，另存 [W30 逐题前五名和分数](rankings.json)。
 
 ## 接入范围
 
-- `LIBRARY_WINDOW_SCORING` 默认为 `true`，用于知识库 Stuff 和 Map–Reduce 的 `sharedQuery → ranked` 路径。PEC 及普通 `search`、`retrieve` 不使用窗口评分。设为 `false` 并重启后端可回到 C2。对照时使用新任务，避免复用已完成的分析或 Map 结果。
+- `ranked()`、`search()` 和 `retrieve()` 共用 `rank()` 的片段评分。原有开关 `LIBRARY_WINDOW_SCORING` 默认为 `true`，覆盖知识库、普通单视频证据搜索、追问及 PEC 初检与补证。设为 `false` 并重启后端可统一回到 C2。对照时使用新任务，避免复用已完成的分析或 Map 结果。
 - 第一层 Top 3、来源筛选、中文双字匹配、来源权重和配额保持不变。第二层复用问题向量，每个符合条件的媒体查询最多读一次 `media:windows:v1`，不补算向量，不建新索引。
 - 从完整时间轴按片段起点归窗，沿用分块器的语音优先、画面文字兜底、2,000 个 Unicode 码点截断和模型加文本的缓存键。仅允许使用 ASR 且片段含有效口播时使用窗口分。仅 OCR、无有效 ASR、固定分块、版本或维度不匹配、向量无效、缓存未命中或读取失败时使用原评分。
 
@@ -50,6 +50,8 @@ cd server
 ./mvnw -B -ntp -Dtest=SegmentWindowScoringTest,Rag100WindowScoringTest,RetrievalRecoveryTest test
 ```
 
-`Rag100WindowScoringTest` 重新生成窗口、检查分块边界，校验 C2、W30 各题的前五名与分数，并逐题检查空缓存回退。完整仓库包含评测数据，单独复制 server 目录时会跳过此项。`SegmentWindowScoringTest` 通过 Spring 容器验证未配置时默认启用、显式关闭后恢复原排序，并覆盖缓存异常和来源边界。
+- [百题回放](../../server/src/test/java/com/example/server/service/Rag100WindowScoringTest.java)重新生成窗口、核对分块边界，校验 C2、W30 各题的前五名与分数。仅复制 server 目录时会跳过此项。
+- **入口一致性**　测试将普通搜索的查询改写结果固定为知识库的查询意图。分别在窗口命中和空缓存条件下，逐题比较 `search()` 与 `ranked()` 返回的完整证据顺序。该检查隔离了真实大模型改写带来的差异。
+- [片段评分测试](../../server/src/test/java/com/example/server/service/SegmentWindowScoringTest.java)通过 Spring 容器验证三个入口均默认开启且可显式关闭，另测仅查画面、缓存异常、纯视频短片直接取上下文、混合来源授权，以及 PEC 在字符预算不足时的片段筛选和指定时间戳补证。
 
 这组题已用于方案选择，不能代表独立泛化效果。尚缺授权长视频缓存和独立标注。后续应先冻结新题，覆盖数字、否定、同义表达、画面与口播脱节及多片段同窗，再测真实缓存命中率、读取耗时、检索 P50/P95 和端到端效果。

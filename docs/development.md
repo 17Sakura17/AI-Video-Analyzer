@@ -34,7 +34,7 @@ docker compose --env-file .env.example config --quiet
 
 | 目标 | 入口与验证范围 |
 | --- | --- |
-| 核对默认分钟向量评分 | 在 server 目录运行 `./mvnw -Dtest=SegmentWindowScoringTest,Rag100WindowScoringTest test`，验证默认值、关闭开关、异常回退及 C2 与 W30 的百题排名。[复现说明](../evaluation/rag100-w30/README.md#复核) |
+| 核对分钟向量评分 | 在 server 目录运行 `./mvnw -Dtest=SegmentWindowScoringTest,Rag100WindowScoringTest,RetrievalRecoveryTest test`，验证三个入口的默认行为与关闭开关、PEC 补证、异常回退及百题排序一致性。[复现说明](../evaluation/rag100-w30/README.md#复核) |
 | 复算原六组指标 | `python3 evaluation/rag100/tools/metrics.py` 使用保存的排名，核对协议和标注后重算六组指标。[逐题结果](../evaluation/rag100/results/questions.csv) |
 | 回放原六组检索 | [历史 Java 回放](../evaluation/rag100/README.md#2-用随附向量重跑-java-检索)会核验源码指纹。按说明传入原版本的仓库路径，保留原始对照结果。 |
 | 核对旧版问答和并发实验 | `node evaluation/report.mjs` 从封存结果重建 40 题实验报告。[数据、缓存与兼容性](../evaluation/README.md) |
