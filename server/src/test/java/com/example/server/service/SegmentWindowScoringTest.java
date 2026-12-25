@@ -87,12 +87,11 @@ class SegmentWindowScoringTest {
         verifyNoMoreInteractions(checkpoints);
     }
 
-    @Test void explicitOptOutAndOrdinarySearchNeverReadWindows() {
+    @Test void explicitOptOutSkipsWindowReadsForAllEntryPoints() {
         var c = chunk(VERSION, segment(0, "speech"));
         var baseline = run(c, SPEECH, QUERY);
         retrieval.configureWindowScoring(false, scoring);
         assertEquals(baseline, run(c, SPEECH, QUERY));
-        retrieval.configureWindowScoring(true, scoring);
         when(model.planRetrieval("query")).thenReturn(INTENT);
         when(embeddings.embed("query")).thenReturn(QUERY);
         retrieval.search(1L, "query", List.of(c), SPEECH, EMPTY);
