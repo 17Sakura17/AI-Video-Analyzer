@@ -10,6 +10,7 @@ import com.example.server.dto.VideoRetrievalIntent;
 import com.example.server.utils.DeepSeekUtils;
 import com.example.server.utils.EmbeddingUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 
 import java.util.ArrayList;
@@ -31,7 +32,13 @@ public class VideoEvidenceRetrievalService {
     private final EmbeddingUtils embeddingUtils;
     private final QdrantVectorStore vectorStore;
     private final AgentTelemetry telemetry;
+    private SegmentWindowScoring libraryWindows;
 
+    @Autowired
+    void configureWindowScoring(@Value("${LIBRARY_WINDOW_SCORING:false}") boolean enabled,
+                                SegmentWindowScoring scoring) {
+        libraryWindows = enabled ? scoring : null;
+    }
 
     @Value("${LIBRARY_QUERY_BIGRAMS:true}")
     boolean libraryQueryBigrams = true;
@@ -49,7 +56,7 @@ public class VideoEvidenceRetrievalService {
     public List<VideoContext.VideoSegment> retrieve(Long mediaId, String goal, List<VideoChunk> chunks,
                                                      SourcePlan plan) {
         VideoRetrievalIntent intent = retrievalIntent(goal);
-        return rank(mediaId, intent, embed(intent.semanticQuery()), chunks, plan).stream()
+        return rank(mediaId, intent, embed(intent.semanticQuery()), chunks, plan, null).stream()
                 .map(ScoredSegment::segment).toList();
     }
 
@@ -86,17 +93,26 @@ public class VideoEvidenceRetrievalService {
                                        SourcePlan plan, ApprovedSources.Snapshot snapshot) {
         if (chunks.isEmpty() && snapshot.items().isEmpty()) return List.of();
         VideoRetrievalIntent intent = retrievalIntent(query);
-        return ranked(mediaId, new Query(intent, embed(intent.semanticQuery())), chunks, plan, snapshot)
+        return rankEvidence(mediaId, new Query(intent, embed(intent.semanticQuery())), chunks, plan, snapshot, null)
                 .stream().map(Ranked::item).toList();
     }
 
     public List<Ranked> ranked(Long mediaId, Query query, List<VideoChunk> chunks,
                                SourcePlan plan, ApprovedSources.Snapshot snapshot) {
+        return rankEvidence(mediaId, query, chunks, plan, snapshot, libraryWindows);
+    }
+
+    private List<Ranked> rankEvidence(Long mediaId, Query query, List<VideoChunk> chunks,
+                                      SourcePlan plan, ApprovedSources.Snapshot snapshot,
+                                      SegmentWindowScoring windows) {
         VideoRetrievalIntent intent = query.intent();
         List<Double> embedding = query.embedding();
+        if (embedding == null || embedding.stream().anyMatch(x -> x == null || !Double.isFinite(x))) {
+            embedding = List.of();
+        }
         List<Ranked> candidates = new ArrayList<>();
         if (!chunks.isEmpty()) {
-            for (ScoredSegment hit : rank(mediaId, intent, embedding, chunks, plan)) {
+            for (ScoredSegment hit : rank(mediaId, intent, embedding, chunks, plan, windows)) {
                 for (SourceType type : plan.sources()) {
                     if (!type.timed()) continue;
                     SourceEvidence item = SourceEvidence.video(mediaId, type, hit.segment());
@@ -165,7 +181,8 @@ public class VideoEvidenceRetrievalService {
     }
 
     private List<ScoredSegment> rank(Long mediaId, VideoRetrievalIntent intent,
-                                     List<Double> queryEmbedding, List<VideoChunk> chunks, SourcePlan plan) {
+                                     List<Double> queryEmbedding, List<VideoChunk> chunks, SourcePlan plan,
+                                     SegmentWindowScoring windows) {
         if (chunks.isEmpty()) return List.of();
         Map<String, Double> vectorScores = vectorScores(mediaId, queryEmbedding, chunks.getFirst().indexVersion());
         List<ScoredChunk> rankedChunks = chunks.stream()
@@ -182,9 +199,14 @@ public class VideoEvidenceRetrievalService {
                     rankedChunks.get(0).score());
             telemetry.incrementCurrent("retrievalChunks", rankedChunks.size());
         }
+        // Only the library path may use cached speech, after Top-K selection.
+        Map<VideoContext.VideoSegment, Double> similarities = windows == null || rankedChunks.isEmpty()
+                || !plan.sources().contains(SourceType.ASR) ? Map.of()
+                : windows.similarities(mediaId, queryEmbedding, chunks,
+                        rankedChunks.stream().map(ScoredChunk::chunk).toList());
         return rankedChunks.stream()
                 .flatMap(chunk -> chunk.chunk().rawSegments().stream()
-                        .map(segment -> scoreSegment(intent, chunk.score(), segment, plan)))
+                        .map(segment -> scoreSegment(intent, chunk.score(), segment, plan, similarities.get(segment))))
                 .sorted(Comparator.comparingDouble(ScoredSegment::score).reversed()
                         .thenComparingLong(result -> result.segment().startMs()))
                 .toList();
@@ -243,16 +265,16 @@ public class VideoEvidenceRetrievalService {
 
     private ScoredSegment scoreSegment(VideoRetrievalIntent intent,
                                        double chunkScore,
-                                       VideoContext.VideoSegment segment, SourcePlan plan) {
+                                       VideoContext.VideoSegment segment, SourcePlan plan, Double windowCosine) {
         double transcriptScore = plan.sources().contains(SourceType.ASR)
                 ? termScore(intent.keywords(), segment.transcript()) : 0;
         String visual = String.join(" ", normalizedOcrTexts(segment));
         double visualScore = plan.sources().contains(SourceType.OCR) ? termScore(intent.visualKeywords(), visual) : 0;
         if (!plan.sources().contains(SourceType.ASR)) visualScore = Math.max(visualScore, termScore(intent.keywords(), visual));
-        return new ScoredSegment(
-                segment,
-                chunkScore * 0.55 + transcriptScore * 0.25 + visualScore * 0.20,
-                visualScore);
+        double score = windowCosine == null
+                ? chunkScore * 0.55 + transcriptScore * 0.25 + visualScore * 0.20
+                : chunkScore * 0.30 + windowCosine * 0.30 + transcriptScore * 0.25 + visualScore * 0.15;
+        return new ScoredSegment(segment, score, visualScore);
     }
 
     private String searchableText(VideoChunk chunk) {

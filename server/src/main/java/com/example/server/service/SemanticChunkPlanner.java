@@ -114,8 +114,7 @@ class SemanticChunkPlanner {
 
             failure = "window_cache";
             Map<String, List<Double>> previous = cached.get();
-            var windows = context.segments().stream().collect(Collectors.groupingBy(
-                    s -> s.startMs() / cfg.windowMs() * cfg.windowMs(), TreeMap::new, Collectors.toList()));
+            var windows = windows(context.segments().stream(), cfg.windowMs());
             var keys = new TreeMap<Long, String>();
             var inputs = new LinkedHashMap<String, String>();
             var vectors = new HashMap<String, List<Double>>();
@@ -214,6 +213,12 @@ class SemanticChunkPlanner {
             }
             return ends;
         }
+    }
+
+    // A segment belongs to the window containing its start, even if it crosses the boundary.
+    static Map<Long, List<VideoSegment>> windows(java.util.stream.Stream<VideoSegment> timeline, long windowMs) {
+        return timeline.collect(Collectors.groupingBy(
+                s -> s.startMs() / windowMs * windowMs, TreeMap::new, Collectors.toList()));
     }
 
     static String windowKey(String model, String text) {
