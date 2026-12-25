@@ -42,6 +42,23 @@ flowchart TD
 | [Planner–Executor–Critic](../server/src/main/java/com/example/server/service/AgentLoopService.java) | 初检、规划、执行、评审 | 按缺口调整计划、补查证据或重写草稿。 |
 | [Map–Reduce](../server/src/main/java/com/example/server/service/LibraryAnalysisService.java) | 先确定共同比较维度，再逐片检索、并行提取、汇总 | [LibraryReasoning](../server/src/main/java/com/example/server/service/LibraryReasoning.java) 核对视频归属和引用，按需修订争议段落。 |
 
+## 分钟向量如何参与片段评分
+
+知识库的 Stuff 和 Map–Reduce 通过 `sharedQuery` 生成一次问题向量，再用 `ranked` 逐片检索。**默认开启分钟向量复用**，只改变入选块内的片段分。PEC、普通单视频搜索、第一层内容块召回和在线资料评分保持原逻辑。
+
+1. **保存窗口向量。** 分块器按片段起始时间归窗，默认每窗 60 秒。同一窗口可以包含多条片段。窗口优先拼接口播，没有有效口播才使用 OCR。语义分块成功时，[检查点服务](../server/src/main/java/com/example/server/service/AgentCheckpointService.java)将窗口向量保存在 MySQL 的 `media:windows:v1` 检查点。
+2. **按原时间轴查找。** 选出最多 3 个块后，[窗口评分器](../server/src/main/java/com/example/server/service/SegmentWindowScoring.java)从完整时间轴恢复窗口，复用分块器的文本拼接、2,000 个 Unicode 码点截断和模型加文本的缓存键。对每部视频，每次检索最多读取一次窗口检查点。一个窗口的余弦相似度只算一次，供窗内有有效口播的候选片段共用。
+3. **计算片段分。** 当来源允许 ASR、片段有有效口播、索引版本和向量都有效时，使用下表中的 W30 权重。窗口相似度直接参与第二层计算，无需另建片段索引或再次请求向量模型。
+
+| 评分条件 | 所属块得分 | 问题与窗口的余弦相似度 | ASR 词项匹配 | OCR 词项匹配 |
+| --- | ---: | ---: | ---: | ---: |
+| W30 命中语音窗口 | 30% | 30% | 25% | 15% |
+| C2 关闭或回退 | 55% | 0% | 25% | 20% |
+
+仅查画面时不会读取语音窗口。固定分块、缓存缺失或读取失败、模型或维度不匹配、问题向量无效时，沿用 C2，不现场补算。有效的零相似度仍参与 W30。设置 `LIBRARY_WINDOW_SCORING=false` 并重启后端可关闭该功能。
+
+片段分还要与来源自身的词项得分按 7∶3 合并，再应用来源权重和配额。语音与画面同时入选时，两者共享片段分，可能抬高同一时段的无关画面。[百题对照与退步案例](../evaluation/rag100-w30/README.md)
+
 ## 如何从中断处继续
 
 [任务队列](../server/src/main/java/com/example/server/task/TaskQueue.java)先落库再发送消息。默认通过 `video-import-topic` 调度导入，单片与多片分析共用 `video-analysis-topic`。前端通过 SSE 接收进度，断开后可以按任务 ID 查询。

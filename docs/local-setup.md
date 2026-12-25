@@ -38,6 +38,8 @@ cp -n .env.example .env
 
 不要提交 `.env` 或含凭据的日志。未获授权的在线资料处理开关保持默认值。
 
+知识库检索默认[复用分钟窗口向量](architecture.md#分钟向量如何参与片段评分)。若旧版 `.env` 已写入 `LIBRARY_WINDOW_SCORING=false`，升级时会保留关闭设置。删除该行或改为 `true`，重启后端即可启用。已有窗口可直接复用，无需重建索引。
+
 ## 3. 准备 MinIO 镜像
 
 默认启动会合并 [Compose 基础配置](../docker-compose.yml)与[本地覆盖配置](../docker-compose.override.yml)。后者使用 `pull_policy: never` 和本地镜像，并将 Qdrant 存到命名卷。首次运行请选以下一种方式。

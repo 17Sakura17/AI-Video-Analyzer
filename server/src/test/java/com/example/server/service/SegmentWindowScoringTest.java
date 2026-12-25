@@ -10,6 +10,8 @@ import com.example.server.source.ApprovedSources.Snapshot;
 import com.example.server.utils.DeepSeekUtils;
 import com.example.server.utils.EmbeddingUtils;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.mock.env.MockEnvironment;
 
 import java.util.Arrays;
 import java.util.List;
@@ -56,7 +58,36 @@ class SegmentWindowScoringTest {
         return retrieval.ranked(1L, new Query(INTENT, query), List.of(chunk), plan, EMPTY);
     }
 
-    @Test void offByDefaultAndOrdinarySearchNeverReadsWindows() {
+    private List<Ranked> springRanking(MockEnvironment env, VideoChunk c) {
+        try (var context = new AnnotationConfigApplicationContext()) {
+            context.setEnvironment(env);
+            context.registerBean(DeepSeekUtils.class, () -> model);
+            context.registerBean(EmbeddingUtils.class, () -> embeddings);
+            context.registerBean(QdrantVectorStore.class, () -> mock(QdrantVectorStore.class));
+            context.registerBean(AgentTelemetry.class, () -> mock(AgentTelemetry.class));
+            context.registerBean(SegmentWindowScoring.class, () -> scoring);
+            context.register(VideoEvidenceRetrievalService.class);
+            context.refresh();
+            var service = context.getBean(VideoEvidenceRetrievalService.class);
+            return service.ranked(1L, service.sharedQuery("query", List.of()), List.of(c), SPEECH, EMPTY);
+        }
+    }
+
+    @Test void springEnablesWindowScoringWhenUnsetAndHonorsExplicitOptOut() {
+        var c = chunk(VERSION, segment(0, "first"), segment(60_000, "second"));
+        when(embeddings.embed("query")).thenReturn(QUERY);
+        when(checkpoints.loadWindowVectors(1L)).thenReturn(Map.of(key("second"), QUERY));
+        var enabled = springRanking(new MockEnvironment(), c);
+        assertEquals(60_000L, enabled.getFirst().item().startMs().longValue());
+        verify(checkpoints).loadWindowVectors(1L);
+
+        var disabled = springRanking(new MockEnvironment().withProperty("LIBRARY_WINDOW_SCORING", "false"), c);
+        assertEquals(0L, disabled.getFirst().item().startMs().longValue());
+        assertEquals(run(c, SPEECH, QUERY), disabled);
+        verifyNoMoreInteractions(checkpoints);
+    }
+
+    @Test void explicitOptOutAndOrdinarySearchNeverReadWindows() {
         var c = chunk(VERSION, segment(0, "speech"));
         var baseline = run(c, SPEECH, QUERY);
         retrieval.configureWindowScoring(false, scoring);

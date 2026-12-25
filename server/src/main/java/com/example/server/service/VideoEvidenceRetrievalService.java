@@ -35,7 +35,7 @@ public class VideoEvidenceRetrievalService {
     private SegmentWindowScoring libraryWindows;
 
     @Autowired
-    void configureWindowScoring(@Value("${LIBRARY_WINDOW_SCORING:false}") boolean enabled,
+    void configureWindowScoring(@Value("${LIBRARY_WINDOW_SCORING:true}") boolean enabled,
                                 SegmentWindowScoring scoring) {
         libraryWindows = enabled ? scoring : null;
     }
