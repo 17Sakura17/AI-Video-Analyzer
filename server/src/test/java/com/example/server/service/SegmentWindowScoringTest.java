@@ -1,11 +1,15 @@
 package com.example.server.service;
 
+import com.example.server.dto.AgentState;
+import com.example.server.dto.SourceEvidence;
 import com.example.server.dto.SourceType;
 import com.example.server.dto.VideoChunk;
+import com.example.server.dto.VideoContext;
 import com.example.server.dto.VideoContext.VideoSegment;
 import com.example.server.dto.VideoRetrievalIntent;
 import com.example.server.service.VideoEvidenceRetrievalService.Query;
 import com.example.server.service.VideoEvidenceRetrievalService.Ranked;
+import com.example.server.source.ApprovedSources;
 import com.example.server.source.ApprovedSources.Snapshot;
 import com.example.server.utils.DeepSeekUtils;
 import com.example.server.utils.EmbeddingUtils;
@@ -69,17 +73,24 @@ class SegmentWindowScoringTest {
             context.register(VideoEvidenceRetrievalService.class);
             context.refresh();
             var service = context.getBean(VideoEvidenceRetrievalService.class);
-            return service.ranked(1L, service.sharedQuery("query", List.of()), List.of(c), SPEECH, EMPTY);
+            var chunks = List.of(c);
+            var ranked = service.ranked(1L, service.sharedQuery("query", List.of()), chunks, SPEECH, EMPTY);
+            // With no lexical hits, all three paths must agree on the best speech segment.
+            long start = ranked.getFirst().item().startMs();
+            assertEquals(start, service.search(1L, "ask", chunks, SPEECH, EMPTY).getFirst().startMs().longValue());
+            assertEquals(start, service.retrieve(1L, "ask", chunks, SPEECH).getFirst().startMs());
+            return ranked;
         }
     }
 
     @Test void springEnablesWindowScoringWhenUnsetAndHonorsExplicitOptOut() {
         var c = chunk(VERSION, segment(0, "first"), segment(60_000, "second"));
+        when(model.planRetrieval("ask")).thenReturn(INTENT);
         when(embeddings.embed("query")).thenReturn(QUERY);
         when(checkpoints.loadWindowVectors(1L)).thenReturn(Map.of(key("second"), QUERY));
         var enabled = springRanking(new MockEnvironment(), c);
         assertEquals(60_000L, enabled.getFirst().item().startMs().longValue());
-        verify(checkpoints).loadWindowVectors(1L);
+        verify(checkpoints, times(3)).loadWindowVectors(1L);
 
         var disabled = springRanking(new MockEnvironment().withProperty("LIBRARY_WINDOW_SCORING", "false"), c);
         assertEquals(0L, disabled.getFirst().item().startMs().longValue());
@@ -87,16 +98,103 @@ class SegmentWindowScoringTest {
         verifyNoMoreInteractions(checkpoints);
     }
 
-    @Test void explicitOptOutSkipsWindowReadsForAllEntryPoints() {
-        var c = chunk(VERSION, segment(0, "speech"));
-        var baseline = run(c, SPEECH, QUERY);
-        retrieval.configureWindowScoring(false, scoring);
-        assertEquals(baseline, run(c, SPEECH, QUERY));
-        when(model.planRetrieval("query")).thenReturn(INTENT);
+    @Test void searchAndRetrieveRespectRestrictionsAndRecoverFromMissingOrInvalidInputs() {
+        var chunks = List.of(chunk(VERSION, segment(0, "first"), segment(60_000, "second")));
+        retrieval.configureWindowScoring(true, scoring);
+        when(model.planRetrieval("ask")).thenReturn(INTENT);
         when(embeddings.embed("query")).thenReturn(QUERY);
-        retrieval.search(1L, "query", List.of(c), SPEECH, EMPTY);
-        retrieval.retrieve(1L, "query", List.of(c), SPEECH);
+        var screen = new SourcePlan(Set.of(OCR), false);
+        var hits = retrieval.search(1L, "ask", chunks, screen, EMPTY);
+        assertEquals(List.of(OCR, OCR), hits.stream().map(SourceEvidence::sourceType).toList());
+        retrieval.retrieve(1L, "ask", chunks, screen);
         verifyNoInteractions(checkpoints);
+
+        when(checkpoints.loadWindowVectors(1L)).thenReturn(Map.of()).thenThrow(new IllegalStateException("offline"));
+        assertEquals(0L, retrieval.search(1L, "ask", chunks, SPEECH, EMPTY).getFirst().startMs().longValue());
+        assertEquals(0L, retrieval.retrieve(1L, "ask", chunks, SPEECH).getFirst().startMs());
+        verify(checkpoints, times(2)).loadWindowVectors(1L);
+        when(embeddings.embed("query")).thenReturn(List.of(1d, Double.NaN));
+        assertEquals(0L, retrieval.search(1L, "ask", chunks, SPEECH, EMPTY).getFirst().startMs().longValue());
+        assertEquals(0L, retrieval.retrieve(1L, "ask", chunks, SPEECH).getFirst().startMs());
+        verifyNoMoreInteractions(checkpoints);
+    }
+
+    private LongVideoContextService contexts(VideoContext video, ApprovedSources approved) {
+        var chunk = new VideoChunk(0, video.segments().getLast().endMs(), "", List.of(),
+                video.segments(), ORTHOGONAL, VERSION);
+        var chunking = mock(VideoChunkingService.class);
+        when(chunking.compatible(chunk)).thenReturn(true);
+        when(checkpoints.loadChunks(1L)).thenReturn(List.of(chunk));
+        retrieval.configureWindowScoring(true, scoring);
+        return new LongVideoContextService(mock(AgentTelemetry.class), checkpoints, chunking, retrieval,
+                approved, null, null);
+    }
+
+    @Test void shortVideoContextDoesNotStartRetrievalJustToScoreWindows() {
+        var full = new VideoContext("video", "ask", List.of(segment(0, "first"), segment(60_000, "second")));
+        var service = new LongVideoContextService(mock(AgentTelemetry.class), checkpoints,
+                mock(VideoChunkingService.class), retrieval, null, null, null);
+        retrieval.configureWindowScoring(true, scoring);
+        assertEquals(full.segments(), service.selectRelevant(1L, full, BOTH).segments());
+        verifyNoInteractions(checkpoints, model, embeddings);
+    }
+
+    @Test void pecRecomputesSimilarityForFeedbackButKeepsRequiredTimestampsFirst() {
+        // Only one segment fits the 24,000 character budget.
+        var first = segment(0, "甲".repeat(12_001));
+        var middle = segment(180_000, "乙".repeat(12_001));
+        var last = segment(360_000, "丙".repeat(12_001));
+        var full = new VideoContext("video", "ask", List.of(first, middle, last));
+        var service = contexts(full, null);
+        var sources = service.resolve(1L, full, SPEECH);
+        when(checkpoints.loadWindowVectors(1L)).thenReturn(Map.of(
+                key(SemanticChunkPlanner.input(List.of(first))), List.of(-1d, 0d),
+                key(SemanticChunkPlanner.input(List.of(middle))), QUERY,
+                key(SemanticChunkPlanner.input(List.of(last))), ORTHOGONAL));
+        when(model.planRetrieval("ask")).thenReturn(INTENT);
+        when(model.planRetrieval(contains("missing"))).thenReturn(
+                new VideoRetrievalIntent("retry", List.of(), List.of()));
+        when(embeddings.embed("query")).thenReturn(QUERY);
+        when(embeddings.embed("retry")).thenReturn(ORTHOGONAL);
+
+        var initial = service.selectRelevant(1L, full, SPEECH);
+        assertEquals(List.of(180_000L), initial.segments().stream().map(VideoSegment::startMs).toList());
+        var feedback = new AgentState.CriticResult(false, List.of("missing"), null, null, List.of());
+        var retry = service.refineForCritique(1L, full, initial, feedback, sources);
+        assertEquals(List.of(360_000L), retry.segments().stream().map(VideoSegment::startMs).toList());
+        var required = new AgentState.CriticResult(false, List.of("missing"), null, null, List.of(0L));
+        var pinned = service.refineForCritique(1L, full, initial, required, sources);
+        assertEquals(List.of(0L), pinned.segments().stream().map(VideoSegment::startMs).toList());
+        verify(checkpoints, times(3)).loadWindowVectors(1L);
+        verify(embeddings).embed("query");
+        verify(embeddings, times(2)).embed("retry");
+        verifyNoMoreInteractions(embeddings);
+    }
+
+    @Test void evidenceSearchAndMixedPecUseRewrittenQueryAndPreserveOnlineEvidence() {
+        var full = new VideoContext("video", "ask", List.of(segment(0, "first"), segment(60_000, "second")));
+        var approved = mock(ApprovedSources.class);
+        var service = contexts(full, approved);
+        var plan = new SourcePlan(Set.of(ASR, SourceType.COMMENT), false);
+        var comment = SourceEvidence.online(1L, SourceType.COMMENT, "fixture", "C1", "audience", null);
+        var snapshot = new Snapshot("fixture:COMMENT", List.of(comment));
+        when(approved.read(1L, plan)).thenReturn(snapshot);
+        when(approved.version(1L, plan)).thenReturn(snapshot.version());
+        when(model.planRetrieval("ask")).thenReturn(INTENT);
+        when(embeddings.embed("query")).thenReturn(QUERY);
+        when(checkpoints.loadWindowVectors(1L)).thenReturn(Map.of(key("second"), QUERY));
+
+        var hits = service.searchEvidence(1L, full, plan);
+        assertEquals(60_000L, hits.getFirst().startMs().longValue());
+        var sources = service.resolve(1L, full, plan);
+        var goal = new AgentState.AgentPlan("ask", List.of("compare")).routed(sources.available(), sources.snapshotVersion());
+        var selected = service.forExecutor(1L, full, goal, sources);
+        assertEquals(60_000L, selected.evidence().getFirst().startMs().longValue());
+        assertTrue(selected.evidence().contains(comment));
+        verify(approved, times(2)).version(1L, plan);
+        verify(checkpoints, times(2)).loadWindowVectors(1L);
+        verify(embeddings, times(2)).embed("query");
+        verifyNoMoreInteractions(embeddings);
     }
 
     @Test void sharedQueryReadsOnceAndOnlyHitsTheMatchingWindow() {
