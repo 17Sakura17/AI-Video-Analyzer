@@ -6,6 +6,7 @@ import com.example.server.dto.VideoContext;
 import com.example.server.dto.VideoContext.VideoSegment;
 import com.example.server.service.VideoEvidenceRetrievalService.Ranked;
 import com.example.server.source.ApprovedSources.Snapshot;
+import com.example.server.utils.DeepSeekUtils;
 import com.example.server.utils.EmbeddingUtils;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
@@ -66,6 +67,7 @@ class Rag100WindowScoringTest {
     @Test void frozenQuestionsPreserveBaselineAndReproduceWindowRanking() throws IOException {
         assumeTrue(Files.isDirectory(root), "Standalone server checkout without the RAG100 fixtures");
         loadVectors();
+        fixture.llm = mock(DeepSeekUtils.class);
         var baseline = new HashMap<String, JsonNode>();
         for (var row : read("results/run")) {
             if ("C2".equals(row.path("group").asText())) baseline.put(row.get("id").asText(), row);
@@ -113,12 +115,23 @@ class Rag100WindowScoringTest {
                 var control = service.ranked(id, query, chunks, sources, snapshot);
                 compare(key, baseline.get(key), control);
                 service.configureWindowScoring(true, scoring);
-                when(cache.loadWindowVectors(id)).thenReturn(plan.vectors()).thenReturn(Map.of());
-                compare(key, windows.get(key), service.ranked(id, query, chunks, sources, snapshot));
+                when(cache.loadWindowVectors(id)).thenReturn(plan.vectors());
+                var ranked = service.ranked(id, query, chunks, sources, snapshot);
+                compare(key, windows.get(key), ranked);
+
+                // Hold query planning constant to compare entry points, not live LLM rewrites.
+                when(fixture.llm.planRetrieval(text)).thenReturn(query.intent());
+                assertEquals(ranked.stream().map(Ranked::item).toList(),
+                        service.search(id, text, chunks, sources, snapshot), key);
+
+                when(cache.loadWindowVectors(id)).thenReturn(Map.of());
                 assertEquals(control, service.ranked(id, query, chunks, sources, snapshot), key);
+                assertEquals(control.stream().map(Ranked::item).toList(),
+                        service.search(id, text, chunks, sources, snapshot), key);
             }
         }
         assertEquals(100, tested.size());
+        verify(fixture.llm, times(2 * tested.size())).planRetrieval(anyString());
         assertEquals(baseline.keySet(), tested);
         assertEquals(tested.size(), windows.size());
     }
