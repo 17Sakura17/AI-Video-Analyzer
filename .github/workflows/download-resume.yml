@@ -55,10 +55,38 @@ jobs:
             sleep 2
           done
           cd server && ./mvnw -B -ntp -Dtest=DownloadGovernanceIT test
+      - name: Drop disposable services
+        if: always()
+        run: docker compose -f scripts/compose.integration.yml down -v
+
+  application:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    env:
+      IT_MINIO_IMAGE: ai-video-analyzer-local/minio:RELEASE.2025-09-07T16-13-09Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Build the pinned object store and boot disposable dependencies
+        run: |
+          docker build -t "$IT_MINIO_IMAGE" - < scripts/minio.Dockerfile
+          docker compose -f scripts/compose.integration.yml up -d mysql redis namesrv broker objects
       - name: Verify recovery from a Spring Boot crash through to stored media
         run: |
-          docker compose -f scripts/compose.integration.yml up -d objects
-          (cd server && ./mvnw -B -ntp -DskipTests package)
+          python3 -m venv "$RUNNER_TEMP/yt"
+          "$RUNNER_TEMP/yt/bin/pip" install --disable-pip-version-check 'yt-dlp==2026.12.12'
+          export IT_YTDLP="$RUNNER_TEMP/yt/bin/yt-dlp"
+          if ! command -v ffmpeg; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
+          (cd server && ./mvnw -B -ntp -DskipTests package dependency:build-classpath -Dmdep.outputFile=target/test-classpath.txt)
           python3 scripts/resume-integration.py --backend || {
             grep -E 'APPLICATION FAILED|Caused by:|ERROR|FAILED|Exception:' server/target/resume-backend.log | tail -15 | cut -c1-210 || true
             exit 1
