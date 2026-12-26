@@ -107,10 +107,9 @@ class DownloadProgressTest {
                 var file = dir.resolve("fixture-" + limit + ".mp4");
                 var meter = mock(Meter.class);
                 when(meter.remaining()).thenReturn(limit);
-                // Test process I/O directly, leaving the public entry point's loopback ban in force.
+                // Test process I/O directly, preserving the normal format selector and public loopback restriction.
                 var command = tool.downloadCommand(url, file);
                 command.addAll(1, List.of("--proxy", "", "--force-generic-extractor"));
-                command.set(command.indexOf("-f") + 1, "best");
                 if (limit >= data.length) {
                     assertEquals(data.length, tool.runDownload(url, file, command, meter).length());
                     verify(meter).finish(data.length);

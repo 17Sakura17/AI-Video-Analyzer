@@ -80,9 +80,8 @@ class Origin(BaseHTTPRequestHandler):
 
 
 def run(task, url, attempt, limit=10_000_000):
-    fmt = 'bv' if url.endswith('.mpd') else 'b'
     return subprocess.Popen(['java', '-cp', classpath, 'com.example.server.utils.DownloadRestartProbe',
-                             str(root), TOOL, address + url, fmt], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                             str(root), TOOL, address + url], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             env=dict(os.environ, TEST_ID=task.name, TEST_ATTEMPT=str(attempt), TEST_LIMIT=str(limit)),
                             text=True)
 
@@ -183,7 +182,6 @@ args = sys.argv[1:]
 if args[-1] != 'https://192.0.2.10/restart':
     sys.exit(2)
 args[-1] = {address + 'test.mp4'!r}
-args[args.index('-f')+1] = 'b'
 os.execv({TOOL!r}, [{TOOL!r}, '--proxy', '', '--force-generic-extractor',
                    '--no-resize-buffer', '--buffer-size', '256K', *args])
 """)

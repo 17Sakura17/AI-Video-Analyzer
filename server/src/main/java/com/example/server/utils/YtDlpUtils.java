@@ -151,7 +151,10 @@ public class YtDlpUtils {
                 + "/bv*[vcodec^=avc1][ext=mp4][height<=1080]+ba[acodec^=mp4a][ext=m4a]"
                 + "/b[vcodec^=avc1][ext=mp4][height<=1080]"
                 + "/bv*[vcodec^=avc1][ext=mp4]+ba[acodec^=mp4a][ext=m4a]"
-                + "/b[vcodec^=avc1][ext=mp4]");
+                + "/b[vcodec^=avc1][ext=mp4]"
+                // A direct MP4 or HLS link often lacks codec metadata. Retain the platform preferences.
+                + (YouTubeLink.parse(url) == null && !BilibiliMetadata.isPlatform(url)
+                    ? "/b[vcodec^=?avc1][ext=mp4]" : ""));
         command.add("--merge-output-format");
         command.add("mp4");
         command.add("--recode-video");

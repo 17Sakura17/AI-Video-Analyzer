@@ -21,6 +21,7 @@ class YtDlpUtilsTest {
                     "--no-plugin-dirs", "--abort-on-unavailable-fragments", "m3u8,dash:native")));
             assertFalse(args.contains("--force-overwrites"));
             assertEquals(url, args.getLast());
+            assertFalse(args.get(args.indexOf("-f") + 1).contains("vcodec^=?avc1"));
         }
     }
 
@@ -28,6 +29,7 @@ class YtDlpUtilsTest {
     void otherPlatformsKeepOriginalArgumentsAndLoopbackIsRejected() {
         var tool = new YtDlpUtils("yt-dlp", "", "cookies.txt", "chrome", "", "http://127.0.0.1:7890", null);
         var args = tool.downloadCommand("https://vimeo.com/123", Path.of("test.mp4"));
+        assertTrue(args.get(args.indexOf("-f") + 1).endsWith("/b[vcodec^=?avc1][ext=mp4]"));
         assertFalse(args.contains("--js-runtimes"));
         assertFalse(args.contains("--proxy"));
         assertTrue(args.contains("--cookies"));

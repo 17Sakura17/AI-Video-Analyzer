@@ -42,8 +42,7 @@ public final class DownloadRestartProbe {
             // Test only the loopback server. Preserve the public entry points' URL restrictions.
             // Larger than Python’s buffered writer. Five complete writes are exactly 80% of the sample.
             command.addAll(1, List.of("--proxy", "", "--force-generic-extractor", "--no-resize-buffer",
-                    "--buffer-size", "256K", "--fixup", "never"));
-            command.set(command.indexOf("-f") + 1, args[3]);
+                    "--buffer-size", "256K"));
             tool.runDownload(args[2], output, command, meter);
         }
     }
