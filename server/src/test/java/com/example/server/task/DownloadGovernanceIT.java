@@ -357,6 +357,39 @@ class DownloadGovernanceIT {
         assertFalse(node2.getLock("lock:download:"+user+":0").isLocked());
     }
 
+    @Test void recoveredCounterOnlySettlesUnreportedTailAndOneSubmission() throws Exception {
+        var worker = worker(node1);
+        var original = store.get(worker.submitUrl(user,"https://example.org/resume").importTaskId());
+        var consumer = new VideoImportConsumer(new TaskRunner(store,queue,node2),worker(node2));
+        var dir = workspace().directory(original.id());
+        var partial = dir.resolve("track.mp4.part");
+        try (var lease = workspace().tryAcquire(original)) {
+            assertNotNull(lease);
+            assertTrue(store.begin(original.id(),1));
+            var started = store.get(original.id());
+            new DownloadTraffic(db, DEFAULT, manager).open(started).observe(70);
+            java.nio.file.Files.write(partial, new byte[80]);
+            java.nio.file.Files.writeString(dir.resolve("bytes-1"), "80");
+        }
+        assertEquals(70,used());
+        when(ingest.ingestUrl(anyString(),anyLong(),any(),anyString())).thenAnswer(call -> {
+            var meter = call.<DownloadTraffic.Meter>getArgument(2);
+            assertEquals(original.id(),meter.taskId());
+            assertEquals(80,java.nio.file.Files.size(partial));
+            assertEquals(80,used());
+            meter.finish(20);
+            var media = new MediaFile();
+            media.setId(12L);
+            return media;
+        });
+        consumer.onMessage(original.envelope());
+        assertEquals(TaskStatus.State.COMPLETED,store.get(original.id()).event().state());
+        assertFalse(java.nio.file.Files.exists(dir));
+        assertEquals(100,used());
+        assertEquals(0,held());
+        assertEquals(120_000,balance("quota:download:"+user));
+    }
+
     @Test void savedUrlAfterWorkerExitUsesReceiptBeforeOpeningAnotherMeter() throws Exception {
         var worker = worker(node1);
         var t = store.get(worker.submitUrl(user,"https://example.org/completed").importTaskId());
@@ -495,10 +528,13 @@ class DownloadGovernanceIT {
         when(ingest.playable(saved)).thenReturn(true);
         when(ingest.ingestUrl(anyString(),anyLong(),any(),anyString())).thenAnswer(call -> {
             var meter = call.<DownloadTraffic.Meter>getArgument(2);
+            var part = workspace().directory(meter.taskId()).resolve("track.mp4.part");
             if (calls.incrementAndGet() == 1) {
+                java.nio.file.Files.write(part, new byte[7]);
                 meter.observe(7);
                 throw new IllegalStateException("simulated disconnect");
             }
+            assertEquals(7,java.nio.file.Files.size(part));
             meter.finish(11);
             return saved;
         });
@@ -528,6 +564,7 @@ class DownloadGovernanceIT {
             assertEquals(120_000,balance("quota:download:"+user));
             assertEquals(0,count());
             assertEquals(18,used());
+            assertFalse(java.nio.file.Files.exists(workspace().directory(id)));
             assertEquals(0,held());
             System.out.println("RocketMQ reconsumeTimes="+deliveries+", charged bytes=18, submission tokens=1");
         } finally {

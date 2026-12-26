@@ -23,6 +23,20 @@ import static org.mockito.Mockito.*;
 class DownloadProgressTest {
     @TempDir Path dir;
 
+    @Test void priorBytesDoNotCountButRangeRefusalCountsTheWholeResponse() throws Exception {
+        var output = dir.resolve("task.mp4");
+        Files.write(dir.resolve("task.mp4.part"), new byte[80]);
+        var progress = new DownloadProgress(output, 2);
+        assertEquals(80,progress.previous());
+        assertEquals(0,progress.bytes(output));
+        progress.accept("AVA_BYTES\t137\tvideo\t100");
+        Files.writeString(dir.resolve("bytes-2"), "20");
+        assertEquals(20,progress.bytes(output));
+        Files.writeString(dir.resolve("bytes-2"), "100");
+        assertEquals(100,progress.bytes(output));
+        assertEquals(100,progress.bytes(output));
+    }
+
     @Test void fragmentsAndSeparateTracksAreCountedOnceEvenWhenMerged() throws Exception {
         var output = dir.resolve("job.mp4");
         var progress = new DownloadProgress();
