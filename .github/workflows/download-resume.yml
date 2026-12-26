@@ -1,0 +1,59 @@
+name: Download resume
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/download-resume.yml'
+      - 'server/src/main/resources/ava_resume.py'
+      - 'server/src/**/Download*.java'
+      - 'server/src/**/YtDlpUtils*.java'
+      - 'server/src/**/VideoImportDispatchService.java'
+      - 'server/src/**/MediaIngestService.java'
+      - 'scripts/resume-integration.py'
+
+permissions:
+  contents: read
+
+jobs:
+  restart:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Prepare controlled local media
+        run: |
+          python3 -m venv "$RUNNER_TEMP/yt"
+          "$RUNNER_TEMP/yt/bin/pip" install --disable-pip-version-check 'yt-dlp==2026.12.12'
+          echo "IT_YTDLP=$RUNNER_TEMP/yt/bin/yt-dlp" >> "$GITHUB_ENV"
+          if ! command -v ffmpeg; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
+      - name: Verify native resume across processes
+        run: |
+          (cd server && ./mvnw -B -ntp -Dtest=DownloadProgressTest,DownloadWorkspaceTest test dependency:build-classpath -Dmdep.outputFile=target/test-classpath.txt)
+          python3 scripts/resume-integration.py
+      - name: Start disposable MySQL, Redis and RocketMQ
+        if: success() || failure()
+        run: docker compose -f scripts/compose.integration.yml up -d mysql redis namesrv broker
+      - name: Verify redelivery, locks, tokens and the daily ledger
+        if: success() || failure()
+        env:
+          IT_ROCKETMQ: "true"
+        run: |
+          for i in {1..60}; do
+            if docker compose -f scripts/compose.integration.yml exec -T mysql mysql -utest -ptest-only -e 'SELECT 1' 2>/dev/null && (echo > /dev/tcp/127.0.0.1/20911) 2>/dev/null; then break; fi
+            sleep 2
+          done
+          cd server && ./mvnw -B -ntp -Dtest=DownloadGovernanceIT test
+      - name: Drop disposable services
+        if: always()
+        run: docker compose -f scripts/compose.integration.yml down -v
