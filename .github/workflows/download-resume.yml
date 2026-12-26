@@ -11,6 +11,7 @@ on:
       - 'server/src/**/VideoImportDispatchService.java'
       - 'server/src/**/MediaIngestService.java'
       - 'scripts/resume-integration.py'
+      - 'scripts/download-integration.py'
 
 permissions:
   contents: read
@@ -18,7 +19,7 @@ permissions:
 jobs:
   restart:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,6 +55,14 @@ jobs:
             sleep 2
           done
           cd server && ./mvnw -B -ntp -Dtest=DownloadGovernanceIT test
+      - name: Verify recovery from a Spring Boot crash through to stored media
+        run: |
+          docker compose -f scripts/compose.integration.yml up -d objects
+          (cd server && ./mvnw -B -ntp -DskipTests package)
+          python3 scripts/resume-integration.py --backend || {
+            grep -E 'APPLICATION FAILED|Caused by:|ERROR|FAILED|Exception:' server/target/resume-backend.log | tail -15 | cut -c1-210 || true
+            exit 1
+          }
       - name: Drop disposable services
         if: always()
         run: docker compose -f scripts/compose.integration.yml down -v

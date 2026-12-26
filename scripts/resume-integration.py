@@ -2,6 +2,8 @@
 import hashlib
 import json
 import os
+import runpy
+import sys
 import shutil
 import signal
 import subprocess
@@ -9,6 +11,7 @@ import tempfile
 import threading
 import time
 import uuid
+from urllib.request import urlopen
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -169,6 +172,82 @@ def cases():
         print(url, 'first', first, 'retry', count, 'remaining', segments, 'same content', flush=True)
 
 
+def backend():
+    """Full application crash. Only the test executable maps the TEST-NET URL to our fixture."""
+    global pause
+    api = runpy.run_path(str(ROOT / 'scripts/download-integration.py'))
+    tool = root / 'local-yt'
+    tool.write_text(f"""#!/usr/bin/env python3
+import os, sys
+args = sys.argv[1:]
+if args[-1] != 'https://192.0.2.10/restart':
+    sys.exit(2)
+args[-1] = {address + 'test.mp4'!r}
+args[args.index('-f')+1] = 'b'
+os.execv({TOOL!r}, [{TOOL!r}, '--proxy', '', '--force-generic-extractor',
+                   '--no-resize-buffer', '--buffer-size', '256K', *args])
+""")
+    tool.chmod(0o700)
+    env = api['backend_env'](str(root), tool)
+    env['DOWNLOAD_DAILY_BYTES'] = str(TOTAL)
+    pause = 'test.mp4'
+    with (TARGET / 'resume-backend.log').open('wb') as log:
+        app = api['start'](env, str(root), log)
+        try:
+            token = api['login']()
+            task = str(uuid.UUID(api['submit'](token, 'restart')['importTaskId']))
+            folder = root / 'downloads' / task
+            for _ in range(600):
+                state = folder / 'resume.json'
+                if state.exists() and any(p[0] == CUT for p in json.loads(state.read_text())['files'].values()):
+                    break
+                time.sleep(.1)
+            else:
+                raise AssertionError(api['request']('/media/imports/' + task, token)['event'])
+            time.sleep(.6)
+            assert int((folder / 'bytes-1').read_text()) == CUT
+            child = int((folder / '.writer').read_text().split()[0])
+            app.kill()
+            app.wait()
+            os.kill(child, signal.SIGKILL)
+            pause = None
+            release.set()
+            requests.clear()
+            then = time.monotonic()
+            app = api['start'](env, str(root), log)
+            assert api['submit'](token, 'restart')['importTaskId'] == task
+            saved = api['wait'](token, task, {'COMPLETED', 'FAILED'}, 210)
+            assert saved.get('mediaId'), saved['event']
+            playback = api['request']('/media/playback?id=' + str(saved['mediaId']), token)
+            assert playback.startswith('http://127.0.0.1:29000/')
+            with urlopen(playback, timeout=10) as stream:
+                assert stream.read() == (media / 'test.mp4').read_bytes()
+            assert any(h == f'bytes={CUT}-' for _, h, _ in requests), requests
+            for _ in range(50):
+                if not folder.exists():
+                    break
+                time.sleep(.1)
+            assert not folder.exists()
+            # Read the disposable test ledger across midnight as well.
+            sql = (f"SELECT t.attempts, t.download_observed, SUM(d.used_bytes) FROM video_tasks t "
+                   f"JOIN download_daily d USING(user_id) WHERE task_id='{task}' GROUP BY t.task_id")
+            result = subprocess.check_output(['docker', 'compose', '-f', 'scripts/compose.integration.yml', 'exec',
+                                              '-T', 'mysql', 'mysql', '-utest', '-ptest-only', '-NB',
+                                              'ai_video_analyzer_it', '-e', sql], text=True)
+            assert list(map(int, result.split())) == [2, TOTAL - CUT, TOTAL], result
+            print(f'Spring Boot restarted, recovered original task in {time.monotonic()-then:.1f}s. '
+                  f'Attempts=2, resumed={TOTAL-CUT}, billed={TOTAL}, MinIO identical, directory removed.')
+        finally:
+            release.set()
+            if app.poll() is None:
+                app.terminate()
+                try:
+                    app.wait(timeout=35)
+                except subprocess.TimeoutExpired:
+                    app.kill()
+                    app.wait()
+
+
 if __name__ == '__main__':
     assert TOOL and os.name == 'posix' and __debug__
     classpath = os.pathsep.join([str(TARGET / 'test-classes'), str(TARGET / 'classes'),
@@ -184,6 +263,9 @@ if __name__ == '__main__':
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             subprocess.run([TOOL, '--version'], check=True)
-            cases()
+            if '--backend' in sys.argv:
+                backend()
+            else:
+                cases()
         finally:
             server.shutdown()
