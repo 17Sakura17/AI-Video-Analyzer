@@ -127,7 +127,7 @@ else:
                    REDIS_PASSWORD='test-only', MINIO_ENDPOINT='http://127.0.0.1:29000', MINIO_ACCESS_KEY='test-user',
                    MINIO_SECRET_KEY='test-only', ROCKETMQ_NAME_SERVER='127.0.0.1:29876', SERVER_PORT='29090',
                    SILICONFLOW_API_KEY='test-only', SILICONFLOW_BASE_URL='http://127.0.0.1:29091/v1',
-                   YTDLP_PATH=str(tool), DOWNLOAD_DAILY_BYTES='100', DOWNLOAD_DEFER_SECONDS='1',
+                   YTDLP_PATH=str(tool), DOWNLOAD_DIR=str(Path(directory) / 'downloads'), DOWNLOAD_DAILY_BYTES='100', DOWNLOAD_DEFER_SECONDS='1',
                    TASK_RESEND_MS='500', DOWNLOAD_REFILL_PER_MINUTE='1', QDRANT_ENABLED='false')
         with open('server/target/download-integration.log', 'wb') as log:
             app = start(env, directory, log)

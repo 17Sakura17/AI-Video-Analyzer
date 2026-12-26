@@ -102,9 +102,15 @@ class DownloadGovernanceIT {
         return new DownloadAdmission(db, store, quota, limits, node, new DownloadTraffic(db, limits, manager), manager);
     }
 
+    @org.junit.jupiter.api.io.TempDir java.nio.file.Path downloadRoot;
+
+    private DownloadWorkspace workspace() {
+        return new DownloadWorkspace(store, new DownloadTraffic(db,DEFAULT,manager), downloadRoot.toString(), 24);
+    }
+
     private VideoImportDispatchService worker(RedissonClient node) {
         return new VideoImportDispatchService(ingest, sources, store, queue, gate(DEFAULT,node),
-                new DownloadTraffic(db,DEFAULT,manager), events);
+                new DownloadTraffic(db,DEFAULT,manager), events, workspace());
     }
 
     private VideoTask candidate(long owner) {
@@ -479,7 +485,7 @@ class DownloadGovernanceIT {
         transport.subscribe(topic,"*");
         var liveQueue = new TaskQueue(store,redis,template,events,"analysis-it",topic);
         var dispatch = new VideoImportDispatchService(ingest,sources,store,liveQueue,gate(DEFAULT,node1),
-                new DownloadTraffic(db,DEFAULT,manager),events);
+                new DownloadTraffic(db,DEFAULT,manager),events,workspace());
         var handler = new VideoImportConsumer(new TaskRunner(store,liveQueue,node1),dispatch);
         var success = new CountDownLatch(1);
         var deliveries = new CopyOnWriteArrayList<Integer>();

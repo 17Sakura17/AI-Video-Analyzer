@@ -28,10 +28,11 @@ public class VideoImportDispatchService implements TaskRunner.Handler {
     private final DownloadAdmission admission;
     private final DownloadTraffic traffic;
     private final TaskEventService events;
+    private final DownloadWorkspace workspace;
 
     public VideoImportDispatchService(MediaIngestService ingest, OnlineSourceService sources,
                                       TaskStore store, TaskQueue queue, DownloadAdmission admission,
-                                      DownloadTraffic traffic, TaskEventService events) {
+                                      DownloadTraffic traffic, TaskEventService events, DownloadWorkspace workspace) {
         this.ingest = ingest;
         this.sources = sources;
         this.store = store;
@@ -39,6 +40,7 @@ public class VideoImportDispatchService implements TaskRunner.Handler {
         this.admission = admission;
         this.traffic = traffic;
         this.events = events;
+        this.workspace = workspace;
     }
 
     private boolean satisfies(MediaFile file, Type type) {
@@ -87,6 +89,7 @@ public class VideoImportDispatchService implements TaskRunner.Handler {
         if (task.terminal()) return;
         if (!store.cancelDownload(user, id))
             throw new BusinessException(ErrorCode.CONFLICT, "下载已结束或正在保存，无法取消");
+        workspace.cleanup(task.id());
         queue.completed(store.get(id));
     }
 
@@ -118,7 +121,25 @@ public class VideoImportDispatchService implements TaskRunner.Handler {
 
     @Override public TaskRunner.Permit tryPermit(VideoTask task) {
         var request = store.decode(task.request(), Request.class);
-        return request.remote() ? admission.tryPermit(task) : TaskRunner.Permit.FREE;
+        if (!request.remote()) return TaskRunner.Permit.FREE;
+        var slot = admission.tryPermit(task);
+        if (slot == null) return null;
+        TaskRunner.Permit lease = null;
+        try {
+            lease = workspace.tryAcquire(task);
+            if (lease == null) return null;
+            var acquired = lease;
+            return () -> {
+                try { acquired.close(); } finally { slot.close(); }
+            };
+        } finally {
+            if (lease == null) slot.close();
+        }
+    }
+
+    @Override public void failed(VideoTask task, Throwable error) {
+        // An attempt exhausted by a previous JVM can be finalized without entering tryPermit.
+        workspace.cleanup(task.id());
     }
 
     @Override public boolean reusable(VideoTask task) {

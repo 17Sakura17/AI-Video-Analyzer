@@ -50,7 +50,12 @@ public class DownloadTraffic {
         return meter;
     }
 
-    private enum Phase { OPEN, PROGRESS, SUCCESS, STOP }
+    // The native counter may be ahead of the last SQL heartbeat after a JVM crash.
+    void reconcile(VideoTask task, long bytes) {
+        if (bytes > 0) tx.executeWithoutResult(status -> settle(task, bytes, Phase.RECOVER));
+    }
+
+    private enum Phase { OPEN, PROGRESS, SUCCESS, STOP, RECOVER }
     private record Grant(long remaining, boolean cancelled) {}
 
     public final class Meter implements AutoCloseable {
@@ -61,6 +66,8 @@ public class DownloadTraffic {
 
         private Meter(VideoTask task) { this.task = task; }
 
+        public String taskId() { return task.id(); }
+        public int attempt() { return task.attempts(); }
         public long remaining() { return remaining; }
         public void observe(long bytes) { update(bytes, Phase.PROGRESS); }
         public void finish(long bytes) { update(bytes, Phase.SUCCESS); }
@@ -97,10 +104,16 @@ public class DownloadTraffic {
             return new Grant(0, true); // stale worker cannot touch a new attempt's reservation
         boolean cancelled = !"PROCESSING".equals(row.get("state")) || ((Number) row.get("pending")).intValue() == 0;
         long delta = bytes - ((Number) row.get("download_observed")).longValue();
+        if (phase == Phase.RECOVER && delta <= 0) return new Grant(0, cancelled);
         if (delta < 0) throw new IllegalStateException("下载计量回退");
         if (delta > 0) db.update("""
                 UPDATE download_daily SET used_bytes=used_bytes+? WHERE user_id=? AND billing_day=?
                 """, delta, user, day);
+        if (phase == Phase.RECOVER) {
+            db.update("UPDATE video_tasks SET download_observed=?,download_reserved=0 WHERE task_id=? AND attempts=?",
+                    bytes, task.id(), task.attempts());
+            return new Grant(0, cancelled);
+        }
         long others = db.queryForObject("""
                 SELECT COALESCE(SUM(download_reserved),0) FROM video_tasks
                 WHERE download_pending=TRUE AND state='PROCESSING' AND user_id=? AND download_day=? AND task_id<>?

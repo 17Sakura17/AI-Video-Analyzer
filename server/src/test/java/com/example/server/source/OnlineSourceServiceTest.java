@@ -93,7 +93,7 @@ class OnlineSourceServiceTest {
             var tasks = new TaskStore(null, new ObjectMapper());
             var traffic = mock(DownloadTraffic.class);
             when(traffic.open(any())).thenReturn(meter);
-            var worker = new VideoImportDispatchService(ingest, sources, tasks, mock(TaskQueue.class), null, traffic, null);
+            var worker = new VideoImportDispatchService(ingest, sources, tasks, mock(TaskQueue.class), null, traffic, null, null);
             var task = tasks.create(VideoTask.Kind.IMPORT, 2, "key",
                     new VideoImportDispatchService.Request(link, VideoImportDispatchService.Type.ORIGINAL, true, true, null));
             var outcome = worker.execute(task);
@@ -288,7 +288,7 @@ class OnlineSourceServiceTest {
         var tasks = new TaskStore(null,new ObjectMapper());
         var ingest = mock(MediaIngestService.class);
         when(ingest.mayObtain(2L,link)).thenReturn(true);
-        var worker = new VideoImportDispatchService(ingest,failing,tasks,null,null,null,null);
+        var worker = new VideoImportDispatchService(ingest,failing,tasks,null,null,null,null,null);
         var task = tasks.create(VideoTask.Kind.IMPORT, 2, "key",
                 new VideoImportDispatchService.Request(link,VideoImportDispatchService.Type.ORIGINAL,true,true,null));
         assertThrows(IllegalStateException.class, () -> worker.execute(task));
