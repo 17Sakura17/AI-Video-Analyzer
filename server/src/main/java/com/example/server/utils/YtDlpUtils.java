@@ -14,7 +14,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+import com.example.server.task.DownloadWorkspace;
 import java.util.concurrent.TimeUnit;
 import com.example.server.task.DownloadLimits;
 import com.example.server.task.DownloadTraffic.Meter;
@@ -27,6 +29,7 @@ public class YtDlpUtils {
 
     private static final long FILE_LIMIT = 2048L * 1024 * 1024;
 
+    private final DownloadWorkspace workspace;
     private final String ytDlpPath;
     private final String ffmpegDir;
     private final String cookiesFile;
@@ -39,7 +42,8 @@ public class YtDlpUtils {
                       @Value("${tool.ytdlp.cookies:}") String cookiesFile,
                       @Value("${tool.ytdlp.cookies-from-browser:}") String cookiesFromBrowser,
                       @Value("${tool.ytdlp.node-path:}") String nodePath,
-                      @Value("${youtube.http-proxy:}") String youtubeProxy) {
+                      @Value("${youtube.http-proxy:}") String youtubeProxy, DownloadWorkspace workspace) {
+        this.workspace = workspace;
         this.ytDlpPath = ytDlpPath;
         this.ffmpegDir = ffmpegDir;
         this.cookiesFile = cookiesFile;
@@ -50,7 +54,7 @@ public class YtDlpUtils {
 
     public File downloadVideo(String url, Meter meter) throws Exception {
         validatePublicHttpUrl(url);
-        Path outputPath = Path.of(System.getProperty("java.io.tmpdir"), UUID.randomUUID() + ".mp4");
+        Path outputPath = workspace.directory(meter.taskId()).resolve(meter.taskId() + ".mp4");
         List<String> command = downloadCommand(url, outputPath);
         return runDownload(url, outputPath, command, meter);
     }
@@ -60,23 +64,20 @@ public class YtDlpUtils {
     public Download downloadBilibili(String url, Meter meter) throws Exception {
         if (!BilibiliMetadata.supports(url)) throw new IllegalArgumentException("请提供 B 站单视频链接");
         validatePublicHttpUrl(url);
-        Path output = Path.of(System.getProperty("java.io.tmpdir"), UUID.randomUUID() + ".mp4");
-        Path json = Files.createTempFile("bili-video-", ".json");
+        Path output = workspace.directory(meter.taskId()).resolve(meter.taskId() + ".mp4");
+        Path json = output.resolveSibling("bili.json");
+        if (!ready(output)) Files.deleteIfExists(json);
+        var command = downloadCommand(url, output);
+        command.addAll(1, metadataArgs(json));
+        File file = runDownload(url, output, command, meter);
+        BilibiliMetadata metadata = null;
         try {
-            var command = downloadCommand(url, output);
-            command.addAll(1, metadataArgs(json));
-            File file = runDownload(url, output, command, meter);
-            BilibiliMetadata metadata = null;
-            try {
-                if (Files.size(json) <= 256 * 1024)
-                    metadata = BilibiliMetadata.parse(url, Files.readString(json));
-            } catch (Exception e) {
-                log.warn("bilibili_metadata_invalid type={}", e.getClass().getSimpleName());
-            }
-            return new Download(file, metadata);
-        } finally {
-            Files.deleteIfExists(json);
+            if (Files.size(json) <= 256 * 1024)
+                metadata = BilibiliMetadata.parse(url, Files.readString(json));
+        } catch (Exception e) {
+            log.warn("bilibili_metadata_invalid type={}", e.getClass().getSimpleName());
         }
+        return new Download(file, metadata);
     }
 
     private List<String> metadataArgs(Path json) {
@@ -127,7 +128,8 @@ public class YtDlpUtils {
                 command.add(youtubeProxy);
             }
         }
-        command.add("--no-playlist");
+        command.addAll(List.of("--no-playlist", "--continue", "--part", "--abort-on-unavailable-fragments",
+                "--downloader", "m3u8,dash:native"));
         command.add("--socket-timeout");
         command.add("30");
         command.add("--retries");
@@ -160,21 +162,32 @@ public class YtDlpUtils {
         }
         appendCookieArgs(command);
         command.add("-o");
-        command.add(outputPath.toString());
+        command.add(outputPath.toString().replace("%", "%%"));
         command.add(url);
         return command;
     }
 
     File runDownload(String url, Path outputPath, List<String> command, Meter meter) throws Exception {
-        var progress = new DownloadProgress();
-        boolean keep = false;
+        if (ready(outputPath)) {
+            meter.finish(0);
+            return outputPath.toFile();
+        }
+        // An unsealed final name can be a truncated post-processing output.
+        Files.deleteIfExists(outputPath);
+        Files.deleteIfExists(outputPath.resolveSibling(".ready"));
+        var progress = new DownloadProgress(outputPath, meter.attempt());
+        boolean finished = false;
         Process process = null;
         Thread reader = null;
         long remaining = meter.remaining();
         if (remaining <= 0) throw new TaskRunner.Rejected(DownloadLimits.DAILY_LIMIT);
-        if (remaining < FILE_LIMIT) command.set(command.indexOf("--max-filesize") + 1, Long.toString(remaining));
-        try {
-            process = new ProcessBuilder(command).redirectErrorStream(true).start();
+        long maximum = Math.min(FILE_LIMIT, Math.min(remaining, FILE_LIMIT) + Math.min(FILE_LIMIT, progress.previous()));
+        command.set(command.indexOf("--max-filesize") + 1, Long.toString(maximum));
+        try (var hook = new DownloadHook()) {
+            var builder = new ProcessBuilder(command).redirectErrorStream(true);
+            hook.attach(builder, outputPath, meter.attempt());
+            process = builder.start();
+            DownloadWorkspace.recordWriter(outputPath.getParent(), process);
             var input = process.inputReader(java.nio.charset.StandardCharsets.UTF_8);
             reader = Thread.startVirtualThread(() -> {
                 try (input) {
@@ -191,42 +204,47 @@ public class YtDlpUtils {
             reader.join(5000);
             if (reader.isAlive() || progress.readFailed) throw new IllegalStateException("下载进度读取失败");
             if (progress.sizeRejected) throw new TaskRunner.Rejected(
-                    remaining < FILE_LIMIT ? DownloadLimits.DAILY_LIMIT : "原片超出单文件大小限制");
+                    maximum < FILE_LIMIT ? DownloadLimits.DAILY_LIMIT : "原片超出单文件大小限制");
             if (process.exitValue() != 0 || !Files.isRegularFile(outputPath) || Files.size(outputPath) == 0) {
                 meter.observe(progress.bytes(outputPath));
                 if (progress.unavailable) throw new TaskRunner.Rejected("视频不存在或不可访问");
                 throw new IllegalStateException("yt-dlp 下载失败，退出码 " + process.exitValue());
             }
+            if (Files.size(outputPath) > FILE_LIMIT) throw new TaskRunner.Rejected("原片超出单文件大小限制");
             meter.finish(progress.bytes(outputPath));
+            Files.writeString(outputPath.resolveSibling(".ready"), digest(outputPath));
             log.info("url_video_downloaded host={} bytes={}", URI.create(url).getHost(), Files.size(outputPath));
-            keep = true;
+            finished = true;
             return outputPath.toFile();
         } finally {
-            try {
-                if (process != null && process.isAlive()) {
-                    var children = process.descendants().toList();
-                    process.destroyForcibly();
-                    children.forEach(ProcessHandle::destroyForcibly);
-                    try { process.waitFor(5, TimeUnit.SECONDS); }
-                    catch (InterruptedException e) { Thread.currentThread().interrupt(); }
-                }
-                if (reader != null && reader.isAlive()) {
-                    try { reader.join(1000); }
-                    catch (InterruptedException e) { Thread.currentThread().interrupt(); }
-                }
-                if (!keep) meter.stop(progress.bytes(outputPath));
-            } finally {
-                String prefix = outputPath.getFileName().toString().replaceFirst("[.]mp4$", "");
-                try (var files = Files.newDirectoryStream(outputPath.getParent(), prefix + ".*")) {
-                    for (Path file : files) if (!keep || !file.equals(outputPath)) deleteTemp(file);
-                } catch (java.io.IOException e) { log.warn("download_fragment_cleanup_failed"); }
+            if (process != null && process.isAlive()) {
+                var children = process.descendants().toList();
+                process.destroyForcibly();
+                children.forEach(ProcessHandle::destroyForcibly);
+                try { process.waitFor(5, TimeUnit.SECONDS); }
+                catch (InterruptedException e) { Thread.currentThread().interrupt(); }
             }
+            if (reader != null && reader.isAlive()) {
+                try { reader.join(1000); }
+                catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+            }
+
+            if (!finished) meter.stop(progress.bytes(outputPath));
         }
     }
 
-    private void deleteTemp(Path file) {
-        try { Files.deleteIfExists(file); }
-        catch (java.io.IOException e) { log.warn("download_temp_cleanup_failed"); }
+    private static boolean ready(Path output) throws Exception {
+        Path seal = output.resolveSibling(".ready");
+        return Files.isRegularFile(output) && Files.size(output) > 0 && Files.isRegularFile(seal)
+                && Files.size(seal) == 64 && digest(output).equals(Files.readString(seal));
+    }
+
+    private static String digest(Path path) throws Exception {
+        var sha = MessageDigest.getInstance("SHA-256");
+        try (var input = new java.security.DigestInputStream(Files.newInputStream(path), sha)) {
+            input.transferTo(java.io.OutputStream.nullOutputStream());
+        }
+        return HexFormat.of().formatHex(sha.digest());
     }
 
     /**

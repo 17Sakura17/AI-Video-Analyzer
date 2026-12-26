@@ -276,7 +276,7 @@ class OnlineSourceServiceTest {
         verify(store).completeReference(7, 2, link.videoId(), "WEB_test.mp4", "uploaded", "hash");
         verify(minio).removeFile("uploaded");
         verifyNoInteractions(youtube);
-        assertFalse(file.exists());
+        assertTrue(file.exists(), "keep the local copy until the reference commit succeeds");
     }
 
     @Test

@@ -52,8 +52,8 @@ class DownloadProgressTest {
     }
 
     @Test @EnabledOnOs(OS.LINUX)
-    void unknownSizeStopsProcessAndCleansOnlyOwnedFiles() throws Exception {
-        var tool = new YtDlpUtils("unused", "", "", "", "", "");
+    void unknownSizeStopsProcessBeforeTerminalCleanup() throws Exception {
+        var tool = new YtDlpUtils("unused", "", "", "", "", "", null);
         var output = dir.resolve("job.mp4");
         var sibling = Files.write(dir.resolve("other.mp4.part"), new byte[15]);
         var meter = mock(Meter.class);
@@ -62,7 +62,7 @@ class DownloadProgressTest {
                 .when(meter).observe(longThat(n -> n > 100));
         var command = new ArrayList<>(List.of("sh", "-c",
                 "head -c 101 /dev/zero > \"$1.part\"; sleep 12", "fixture", output.toString(),
-                "--max-filesize", "2048M"));
+                "--no-plugin-dirs", "--max-filesize", "2048M"));
         assertTimeout(Duration.ofSeconds(6), () -> {
             var failure = assertThrows(TaskRunner.Rejected.class,
                     () -> tool.runDownload("https://example.org/a", output, command, meter));
@@ -70,7 +70,7 @@ class DownloadProgressTest {
         });
         verify(meter).stop(101L);
         verify(meter, never()).finish(anyLong());
-        assertFalse(Files.exists(dir.resolve("job.mp4.part")));
+        assertEquals(101, Files.size(dir.resolve("job.mp4.part")));
         assertEquals(15, Files.size(sibling));
     }
 
@@ -88,7 +88,7 @@ class DownloadProgressTest {
         server.start();
         try {
             String url = "http://127.0.0.1:" + server.getAddress().getPort() + "/test.mp4";
-            var tool = new YtDlpUtils(System.getenv("IT_YTDLP"), "", "", "", "", "");
+            var tool = new YtDlpUtils(System.getenv("IT_YTDLP"), "", "", "", "", "", null);
             for (long limit : new long[]{2L * data.length, 1024L}) {
                 var file = dir.resolve("fixture-" + limit + ".mp4");
                 var meter = mock(Meter.class);

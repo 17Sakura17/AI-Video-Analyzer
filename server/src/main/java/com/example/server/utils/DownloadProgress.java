@@ -1,5 +1,6 @@
 package com.example.server.utils;
 
+import com.example.server.task.DownloadWorkspace;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,6 +13,17 @@ final class DownloadProgress {
     private final Map<String, Long> streams = new HashMap<>();
     private volatile long transferred;
     private long highWater;
+    private Path counter;
+    private long previous;
+
+    DownloadProgress() {}
+
+    DownloadProgress(Path output, int attempt) {
+        counter = output.resolveSibling("bytes-" + attempt);
+        previous = onDisk(output);
+    }
+
+    long previous() { return previous; }
     volatile boolean unavailable;
     volatile boolean sizeRejected;
     volatile boolean readFailed;
@@ -36,6 +48,18 @@ final class DownloadProgress {
     }
 
     long bytes(Path output) {
+        // Native reads have an attempt-local counter independent of yt-dlp's cumulative progress.
+        // Recheck after surveying files so the first response cannot race the fallback.
+        long fallback = Math.max(transferred, onDisk(output));
+        if (counter != null && Files.exists(counter)) {
+            try { return DownloadWorkspace.transferred(counter); }
+            catch (IOException e) { throw new IllegalStateException("无法读取下载计量", e); }
+        }
+        highWater = Math.max(highWater, Math.max(0, fallback - previous));
+        return highWater;
+    }
+
+    private long onDisk(Path output) {
         // A silent downloader can still create .part / separate format files. Merging is local I/O.
         String prefix = output.getFileName().toString().replaceFirst("[.]mp4$", "");
         var tracks = new HashMap<String, Long>();
@@ -55,8 +79,6 @@ final class DownloadProgress {
             throw new IllegalStateException("无法核对下载临时文件", e);
         }
         long inputs = tracks.values().stream().mapToLong(Long::longValue).sum();
-        highWater = Math.max(highWater, Math.max(transferred, inputs));
-        if (transferred == 0) highWater = Math.max(highWater, assembled);
-        return highWater;
+        return transferred == 0 ? Math.max(inputs, assembled) : inputs;
     }
 }

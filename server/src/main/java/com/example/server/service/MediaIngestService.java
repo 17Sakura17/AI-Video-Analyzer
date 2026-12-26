@@ -140,7 +140,7 @@ public class MediaIngestService {
     private MediaFile download(String url, Long userId, YouTubeLink link, MediaFile existing, Meter meter, String receipt) throws Exception {
         if (meter == null) throw new TaskRunner.Rejected("原片状态已变更，请重新提交下载");
         BilibiliMetadata metadata = null;
-        File tempFile = null;
+        File tempFile;
         String md5;
         String name;
         String fileUrl;
@@ -165,22 +165,25 @@ public class MediaIngestService {
             log.warn("youtube_download_failed mediaId={} type={} http403={}", existing.getId(),
                     failure.getClass().getSimpleName(), String.valueOf(failure.getMessage()).contains("HTTP Error 403"));
             throw failure;
-        } finally {
-            // 这份文件只是搬运工，进了 MinIO 就别继续占着本地磁盘了。
-            if (tempFile != null && tempFile.exists() && !tempFile.delete()) {
-                log.warn("temporary_video_cleanup_failed path={}", tempFile.getAbsolutePath());
-            }
         }
         if (existing != null) {
             try {
-                return complete(existing, link, name, fileUrl, md5);
+                var saved = complete(existing, link, name, fileUrl, md5);
+                removeSaved(tempFile);
+                return saved;
             } catch (RuntimeException failure) {
                 sources.recordDownload(existing.getId(), "FAILED");
                 throw failure;
             }
         }
         MediaFile file = mediaService.saveUploadedMedia(name, fileUrl, userId, md5, receipt);
+        removeSaved(tempFile);
         if (metadata != null) sources.attachBilibili(file, url, metadata);
         return file;
+    }
+
+    // A failed upload or SQL commit must leave the validated local copy for redelivery.
+    private void removeSaved(File temp) {
+        if (!temp.delete() && temp.exists()) log.warn("temporary_video_cleanup_deferred");
     }
 }

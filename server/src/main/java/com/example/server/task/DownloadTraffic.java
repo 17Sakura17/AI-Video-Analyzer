@@ -83,7 +83,9 @@ public class DownloadTraffic {
             // Throw only AFTER commit: failed or oversized transfers still consumed bandwidth.
             if (phase == Phase.STOP) return;
             if (grant.cancelled()) throw new TaskRunner.Rejected("下载已取消");
-            if (remaining < 0 || (remaining == 0 && phase == Phase.OPEN))
+            // A redelivery may only need to persist a verified local copy at zero cost.
+            // YtDlpUtils separately requires a positive balance before launching any download.
+            if (remaining < 0 || (remaining == 0 && phase == Phase.OPEN && task.attempts() <= 1))
                 throw new TaskRunner.Rejected(DownloadLimits.DAILY_LIMIT);
         }
     }

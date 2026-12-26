@@ -12,19 +12,21 @@ class YtDlpUtilsTest {
     @Test
     void youtubeEnablesNodeOnPathOrAtExplicitLocation() {
         for (String node : new String[]{"", "C:/Program Files/nodejs/node.exe"}) {
-            var tool = new YtDlpUtils("yt-dlp", "tools/bin", "", "", node, "http://127.0.0.1:7890");
+            var tool = new YtDlpUtils("yt-dlp", "tools/bin", "", "", node, "http://127.0.0.1:7890", null);
             var args = tool.downloadCommand(url, Path.of("test.mp4"));
             assertEquals(node.isEmpty() ? "node" : "node:" + node, args.get(args.indexOf("--js-runtimes") + 1));
             assertEquals("tools/bin", args.get(args.indexOf("--ffmpeg-location") + 1));
             assertEquals("http://127.0.0.1:7890", args.get(args.indexOf("--proxy") + 1));
-            assertTrue(args.contains("--no-playlist"));
+            assertTrue(args.containsAll(java.util.List.of("--no-playlist", "--continue", "--part",
+                    "--no-plugin-dirs", "--abort-on-unavailable-fragments", "m3u8,dash:native")));
+            assertFalse(args.contains("--force-overwrites"));
             assertEquals(url, args.getLast());
         }
     }
 
     @Test
     void otherPlatformsKeepOriginalArgumentsAndLoopbackIsRejected() {
-        var tool = new YtDlpUtils("yt-dlp", "", "cookies.txt", "chrome", "", "http://127.0.0.1:7890");
+        var tool = new YtDlpUtils("yt-dlp", "", "cookies.txt", "chrome", "", "http://127.0.0.1:7890", null);
         var args = tool.downloadCommand("https://vimeo.com/123", Path.of("test.mp4"));
         assertFalse(args.contains("--js-runtimes"));
         assertFalse(args.contains("--proxy"));
