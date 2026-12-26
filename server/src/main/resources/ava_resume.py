@@ -33,7 +33,7 @@ def _representation(ydl, fmt):
             validator = r.headers.get('ETag', '')
             if not validator or validator.startswith('W/'):
                 validator = r.headers.get('Last-Modified')
-            if not validator or not size or not size.isdigit():
+            if not validator or not size or not size.isdigit() or int(size) == 0:
                 return None
             fmt['_ava_length'] = int(size)
             fmt['http_headers'] = {**headers, 'If-Range': validator}
@@ -130,7 +130,7 @@ class AvaResumePP(PostProcessor):
         if not self.source:
             return
         expected = event['info_dict'].get('_ava_length')
-        if expected and event['status'] == 'finished' and event.get('downloaded_bytes') != expected:
+        if expected and event['status'] == 'finished' and event.get('downloaded_bytes', event.get('total_bytes')) != expected:
             # HttpFD can treat a 416 response within 100 bytes of EOF as complete.
             self.state.unlink(missing_ok=True)
             raise OSError('Inconsistent HTTP representation length')

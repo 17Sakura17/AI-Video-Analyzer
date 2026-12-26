@@ -40,8 +40,9 @@ public final class DownloadRestartProbe {
             var tool = new YtDlpUtils(args[1], "", "", "", "", "", workspace);
             var command = tool.downloadCommand(args[2], output);
             // Test only the loopback server. Preserve the public entry points' URL restrictions.
+            // Larger than Python’s buffered writer. Five complete writes are exactly 80% of the sample.
             command.addAll(1, List.of("--proxy", "", "--force-generic-extractor", "--no-resize-buffer",
-                    "--buffer-size", "64K", "--fixup", "never"));
+                    "--buffer-size", "256K", "--fixup", "never"));
             command.set(command.indexOf("-f") + 1, args[3]);
             tool.runDownload(args[2], output, command, meter);
         }

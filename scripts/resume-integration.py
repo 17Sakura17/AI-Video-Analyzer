@@ -108,12 +108,15 @@ def interrupt(task, url, at, crash=False):
                     break
             time.sleep(.05)
         else:
-            raise AssertionError((at, requests[-10:], list(task.glob('*'))))
+            sizes = {f.name: f.stat().st_size for f in task.glob('*')}
+            raise AssertionError((at, requests[-10:], sizes, (task / 'resume.json').read_text()))
         child = int((task / '.writer').read_text().split()[0])
         if crash:
             p.kill()
             p.wait()
-            assert run(task, url, 2).wait(timeout=20) == 4  # orphan still holds the workspace
+            duplicate = run(task, url, 2)
+            duplicate.communicate(timeout=20)
+            assert duplicate.returncode == 4  # orphan still holds the workspace
         os.kill(child, signal.SIGKILL)
         assert p.wait(timeout=10) != 0
     finally:
@@ -167,7 +170,7 @@ def cases():
 
 
 if __name__ == '__main__':
-    assert TOOL and os.name == 'posix'
+    assert TOOL and os.name == 'posix' and __debug__
     classpath = os.pathsep.join([str(TARGET / 'test-classes'), str(TARGET / 'classes'),
                                  (TARGET / 'test-classpath.txt').read_text().strip()])
     requests, pause, allow_range = [], None, True
