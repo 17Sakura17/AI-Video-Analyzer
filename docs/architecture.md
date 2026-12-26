@@ -14,9 +14,16 @@ flowchart TD
     E -->|是| F["复用媒体记录"]
     E -->|否| G["保存导入任务，投递至导入主题"]
     G --> H["消费者复查原片、配额和采集权限"]
-    H --> I["按需下载或复用原片"]
+    H --> I{"需要联网获取原片？"}
+    I -->|否| O["复用原片或只登记资料"]
+    I -->|是| P["锁定任务目录，校验来源和本地状态"]
+    P -->|可续传| Q["yt-dlp 续传字节或分片"]
+    P -->|无有效进度| R["从头下载"]
+    Q --> S["校验文件并结算本次流量"]
+    R --> S
     H --> J["按平台获取可用资料"]
-    I --> K["更新媒体与资料状态"]
+    S --> K["持久化媒体和导入回执"]
+    O --> K
     J --> K
     C --> L["个人资料库"]
     F --> L
@@ -26,6 +33,12 @@ flowchart TD
 - **本地文件**　服务端先写入分片再记录状态。合并受 Redisson 锁保护。合并成功但响应丢失时，按用户和上传 ID 查回已有记录并恢复回执。[合并服务](../server/src/main/java/com/example/server/service/ChunkUploadService.java) · [V9 唯一约束](../server/src/main/resources/db/migration/V9__chunk_upload_receipt.sql)
 - **YouTube**　可将已有原片与链接关联。需要新原片且具备权限时，下载与资料采集可并行。只登记资料的记录保留 `REFERENCE` 状态，无法提供原片语音或画面证据。
 - **B 站与其他链接**　共用导入队列。B 站普通投稿通过独立开关控制接入，取得元数据后再按配置采集评论。[导入调度](../server/src/main/java/com/example/server/service/VideoImportDispatchService.java) · [媒体入库](../server/src/main/java/com/example/server/service/MediaIngestService.java)
+
+### 在线下载中断时
+
+RocketMQ 重投沿用原任务 ID。消费者先获取视频锁、用户并发名额及本机目录锁，确认上一下载进程已退出，补记上一次尚未入账的媒体字节，然后才递增尝试次数。先复查已入库原片与导入回执，再检查上次已下载、尚未保存的完整文件。需要联网时，yt-dlp 重新解析原始链接，校验选中的媒体版本和临时文件摘要，通过原生续传机制继续下载。不同机器各用本地磁盘，无法共享断点。
+
+可重试错误保留任务目录。保存成功、取消或最终失败后触发清理。定时扫描会跳过活跃任务和等待重试的任务。MySQL 保存任务状态和流量，磁盘保存断点，Redis 继续负责准入与互斥。[续传条件、计费边界和复现方式](download-governance.md#同机断点续传)
 
 ## 问题如何变成可核对的引用
 
@@ -75,6 +88,7 @@ flowchart TD
 | --- | --- |
 | 同一请求并发提交 | Redis 短时占位，配合数据库唯一键和状态复查，尽量复用同一个任务 ID。 |
 | 投递未收到确认 | 后台扫描待发送记录，沿用任务 ID 补投。消费端加锁并复查状态，处理重复投递。 |
+| 在线下载中断 | 按任务 ID 找回同机的 `.part` 和 `.ytdl`。资源变化、校验失败或源站拒绝 Range 时走完整下载。 |
 | 同一原片换问题 | 校验内容指纹与索引版本，复用有效的视频上下文和分块。缺失的向量点可按原 ID 补建。 |
 | 分析在评审前中断 | [阶段存储](../server/src/main/java/com/example/server/task/TaskStages.java)与 [Agent 检查点](../server/src/main/java/com/example/server/service/AgentCheckpointService.java)按任务保存有效产物，恢复时核对输入和版本。 |
 | 只有第三部视频的 Map 失败 | 逐片验证已保存结果，前两部输入未变且结果有效时，只补做第三部，随后汇总。[故障注入记录](refactor-report-2026-12-19.md#端到端联调与模拟边界) |

@@ -38,6 +38,7 @@ docker compose --env-file .env.example config --quiet
 | 复算原六组指标 | `python3 evaluation/rag100/tools/metrics.py` 使用保存的排名，核对协议和标注后重算六组指标。[逐题结果](../evaluation/rag100/results/questions.csv) |
 | 回放原六组检索 | [历史 Java 回放](../evaluation/rag100/README.md#2-用随附向量重跑-java-检索)会核验源码指纹。按说明传入原版本的仓库路径，保留原始对照结果。 |
 | 核对旧版问答和并发实验 | `node evaluation/report.mjs` 从封存结果重建 40 题实验报告。[数据、缓存与兼容性](../evaluation/README.md) |
+| 验证原片续传 | [跨进程探针](download-governance.md#跨进程续传)使用本机 HTTP 服务、真实 yt-dlp 和分片请求记录，验证重启、降级和成品一致性。 |
 | 验证下载限额和中断恢复 | [隔离测试](download-governance.md#如何复现)涵盖并发准入、取消、消息重投和下载流量结算，使用独立测试库。 |
 | 验证跨视频局部恢复 | [复测步骤](refactor-report-2026-12-19.md#复测方法)与[故障注入脚本](../scripts/integration.mjs)演示单片重试和结果复用。测试模型返回受控响应。 |
 

@@ -21,7 +21,7 @@
 
 - `GET /media/imports/{id}/events` 订阅导入进度。连接中断后，使用 `GET /media/imports/{id}` 回查任务。
 - 回执中 `cancellable` 为真时，可用 `DELETE /media/imports/{id}` 取消。进入保存阶段后不能取消。
-- 需要远程下载时，服务端通过 yt-dlp 配置网络超时、普通重试及 HLS/DASH 分片重试。复用有效原片或仅采集资料时不扣新的下载令牌。
+- 需要远程下载时，服务端通过 yt-dlp 配置网络超时、普通重试及 HLS/DASH 分片重试。同一任务在相同持久目录重试时，支持[按字节或已完成分片继续下载](download-governance.md#同机断点续传)。复用有效原片、仅采集资料或消息重投时不扣新的下载令牌。
 
 [接口定义](../server/src/main/java/com/example/server/controller/MediaController.java) · [导入策略](../server/src/main/java/com/example/server/service/VideoImportDispatchService.java) · [下载参数](../server/src/main/java/com/example/server/utils/YtDlpUtils.java)
 

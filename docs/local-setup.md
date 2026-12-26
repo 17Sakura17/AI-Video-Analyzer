@@ -40,6 +40,12 @@ cp -n .env.example .env
 
 所有两级视频检索默认[复用分钟窗口向量](architecture.md#分钟向量如何参与片段评分)。沿用原配置名 `LIBRARY_WINDOW_SCORING`。若旧版 `.env` 写有 `LIBRARY_WINDOW_SCORING=false`，知识库、单视频搜索、追问和 PEC 都会关闭复用。删除该行或改为 `true`，重启后端即可启用。已有窗口可直接复用，无需重建索引。
 
+### 在线下载的本地目录
+
+下载器需要支持自定义后处理插件，验证版本为 `yt-dlp 2026.12.12`。后端从 JAR 解出仅包含随项目发布的续传钩子的临时插件目录，关闭默认插件搜索。请勿设置 `YTDLP_NO_PLUGINS`。不要求单独部署 Python 服务。
+
+默认使用服务账号主目录下的 `.ai-video-analyzer/downloads`，可用 `DOWNLOAD_DIR` 改为专用的绝对路径。确保同一实例重启后仍能读写该目录。容器部署时应挂载本机持久卷，勿与上传分片、公开静态资源或其他用户账号共享。限制目录访问权限并预留合并音视频所需磁盘空间。默认每小时扫描一次，保留期为 24 小时。[配置和清理范围](download-governance.md#同机断点续传)
+
 ## 3. 准备 MinIO 镜像
 
 默认启动会合并 [Compose 基础配置](../docker-compose.yml)与[本地覆盖配置](../docker-compose.override.yml)。后者使用 `pull_policy: never` 和本地镜像，并将 Qdrant 存到命名卷。首次运行请选以下一种方式。
